@@ -20,6 +20,7 @@ import io.c5s.astryx.CheckboxList
 import io.c5s.astryx.CheckboxListItem
 import io.c5s.astryx.CheckboxValue
 import io.c5s.astryx.ChoiceSize
+import io.c5s.astryx.ComplexSelector
 import io.c5s.astryx.Field
 import io.c5s.astryx.FieldStatus
 import io.c5s.astryx.FieldStatusType
@@ -29,7 +30,15 @@ import io.c5s.astryx.IconButton
 import io.c5s.astryx.InputGroup
 import io.c5s.astryx.InputGroupText
 import io.c5s.astryx.ListInput
+import io.c5s.astryx.MultiSelector
 import io.c5s.astryx.NumberInput
+import io.c5s.astryx.PowerSearch
+import io.c5s.astryx.Selector
+import io.c5s.astryx.SelectorOption
+import io.c5s.astryx.TransferListSelector
+import io.c5s.astryx.Typeahead
+import io.c5s.astryx.TypeaheadItem
+import io.c5s.astryx.Tokenizer
 import io.c5s.astryx.SelectableCardGroup
 import io.c5s.astryx.Stepper
 import io.c5s.astryx.TextArea
@@ -525,6 +534,111 @@ public fun InputsPage() {
                             item("backup") { Text("Backup") }
                             item("analytics") { Text("Analytics") }
                         }
+                    }
+                }
+            }
+        }
+
+
+        PageSection(title = "Selector & Search") {
+            CatalogSection(title = "Selector") {
+                val fruitOptions = listOf(
+                    SelectorOption("apple", "Apple"),
+                    SelectorOption("banana", "Banana"),
+                    SelectorOption("cherry", "Cherry"),
+                )
+                CatalogCardRow {
+                    ComponentCard(annotation = "Selector · single") {
+                        var fruit by remember { mutableStateOf<String?>("apple") }
+                        var tags by remember { mutableStateOf(setOf("apple")) }
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing4),
+                        ) {
+                            Selector(
+                                label = "Fruit",
+                                options = fruitOptions,
+                                value = fruit,
+                                onValueChange = { fruit = it },
+                            )
+                            Selector(
+                                label = "Fruit · disabled",
+                                options = fruitOptions,
+                                value = fruit,
+                                onValueChange = { fruit = it },
+                                enabled = false,
+                                isOptional = true,
+                            )
+                            MultiSelector(
+                                label = "Tags",
+                                options = fruitOptions,
+                                value = tags,
+                                onValueChange = { tags = it },
+                                searchable = false,
+                            )
+                        }
+                    }
+                    ComponentCard(annotation = "ComplexSelector · grouped + search") {
+                        var food by remember { mutableStateOf(setOf("apple")) }
+                        ComplexSelector(
+                            label = "Food",
+                            options = listOf(
+                                SelectorOption("apple", "Apple", group = "Fruits"),
+                                SelectorOption("banana", "Banana", group = "Fruits"),
+                                SelectorOption("carrot", "Carrot", group = "Vegetables"),
+                                SelectorOption("pea", "Pea", group = "Vegetables"),
+                            ),
+                            value = food,
+                            onValueChange = { food = it },
+                        )
+                    }
+                    ComponentCard(annotation = "TransferListSelector") {
+                        var members by remember { mutableStateOf(setOf("ada")) }
+                        TransferListSelector(
+                            label = "Team members",
+                            options = listOf(
+                                SelectorOption("ada", "Ada Lovelace"),
+                                SelectorOption("alan", "Alan Turing"),
+                                SelectorOption("grace", "Grace Hopper"),
+                            ),
+                            value = members,
+                            onValueChange = { members = it },
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "Typeahead, Tokenizer & PowerSearch") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Typeahead") {
+                        var city by remember { mutableStateOf("") }
+                        Typeahead(
+                            label = "City",
+                            value = city,
+                            onValueChange = { city = it },
+                            options = listOf(
+                                TypeaheadItem("paris", "Paris", "France"),
+                                TypeaheadItem("parma", "Parma", "Italy"),
+                                TypeaheadItem("rome", "Rome", "Italy"),
+                                TypeaheadItem("tokyo", "Tokyo", "Japan"),
+                            ),
+                            placeholder = "Start typing…",
+                        )
+                    }
+                    ComponentCard(annotation = "Tokenizer") {
+                        var topics by remember { mutableStateOf(listOf("kotlin")) }
+                        Tokenizer(
+                            label = "Topics",
+                            tokens = topics,
+                            onTokensChange = { topics = it },
+                            suggestions = listOf("compose", "multiplatform", "android"),
+                        )
+                    }
+                    ComponentCard(annotation = "PowerSearch") {
+                        var query by remember { mutableStateOf("") }
+                        PowerSearch(
+                            label = "Search components",
+                            value = query,
+                            onValueChange = { query = it },
+                        )
                     }
                 }
             }
