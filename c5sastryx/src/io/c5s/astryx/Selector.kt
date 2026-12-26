@@ -20,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -41,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import io.c5s.astryx.icons.C5Icons
 import io.c5s.astryx.internal.DropdownPopup
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.SelectorTokens
 
 /** One option for [Selector], [MultiSelector], [ComplexSelector] and [TransferListSelector]. */
@@ -698,6 +701,8 @@ private fun SelectorSearchField(
 ) {
     val scheme = C5Theme.colorScheme
     val shape = SelectorTokens.TriggerShape.value
+    val sync = rememberSyncedTextFieldState(query, onQueryChange)
+    val state = sync.state
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -705,8 +710,7 @@ private fun SelectorSearchField(
             .padding(bottom = SelectorTokens.PopupPaddingVertical),
     ) {
         BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
+            state = state,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(selectorHeight(ButtonSize.Md))
@@ -714,15 +718,16 @@ private fun SelectorSearchField(
                 .border(SelectorTokens.BorderWidth, colors.triggerBorder, shape)
                 .padding(horizontal = SelectorTokens.PaddingHorizontal)
                 .semantics { contentDescription = "Search options" },
-            singleLine = true,
+            inputTransformation = sync.inputTransformation,
             textStyle = SelectorTokens.BodyStyle.value.copy(color = colors.triggerText),
+            lineLimits = TextFieldLineLimits.SingleLine,
             cursorBrush = SolidColor(scheme.accent),
-            decorationBox = { innerTextField ->
+            decorator = TextFieldDecorator { innerTextField ->
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (query.isEmpty()) {
+                    if (state.text.isEmpty()) {
                         Text(
                             text = "Search…",
                             style = SelectorTokens.BodyStyle.value,

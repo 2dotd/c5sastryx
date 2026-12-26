@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.TokenizerTokens
 
 /** Defaults for [Tokenizer]. */
@@ -73,6 +76,11 @@ public fun Tokenizer(
     colors: FieldColors = TokenizerDefaults.colors(),
 ) {
     var input by remember { mutableStateOf("") }
+    val sync = rememberSyncedTextFieldState(
+        value = input,
+        onValueChange = { input = it },
+    )
+    val inputState = sync.state
     val scheme = C5Theme.colorScheme
     val shape = TokenizerTokens.ContainerShape.value
     val interactionSource = remember { MutableInteractionSource() }
@@ -96,6 +104,9 @@ public fun Tokenizer(
         if (token.isEmpty() || token in tokens) return
         onTokensChange(tokens + token)
         input = ""
+        if (inputState.text.isNotEmpty()) {
+            inputState.edit { replace(0, length, "") }
+        }
     }
 
     val remainingSuggestions = suggestions.filter { it.isNotBlank() && it !in tokens }
@@ -183,8 +194,7 @@ public fun Tokenizer(
                     }
                 }
                 BasicTextField(
-                    value = input,
-                    onValueChange = { input = it },
+                    state = inputState,
                     modifier = Modifier
                         .widthIn(min = TokenizerTokens.InputMinWidth)
                         .heightIn(min = TokenizerTokens.InputMinHeight)
@@ -194,25 +204,28 @@ public fun Tokenizer(
                         .onPreviewKeyEvent { event ->
                             val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
                             if (event.type == KeyEventType.KeyDown && isEnter && enabled) {
-                                addToken(input)
+                                addToken(inputState.text.toString())
                                 true
                             } else {
                                 false
                             }
                         },
                     enabled = enabled,
-                    singleLine = true,
+                    inputTransformation = sync.inputTransformation,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     interactionSource = interactionSource,
                     textStyle = textStyle,
                     cursorBrush = SolidColor(scheme.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { if (enabled) addToken(input) }),
-                    decorationBox = { innerTextField ->
+                    onKeyboardAction = KeyboardActionHandler {
+                        if (enabled) addToken(inputState.text.toString())
+                    },
+                    decorator = TextFieldDecorator { innerTextField ->
                         Box(
                             modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.CenterStart,
                         ) {
-                            if (input.isEmpty()) {
+                            if (inputState.text.isEmpty()) {
                                 Text(
                                     text = placeholder,
                                     style = TokenizerTokens.BodyStyle.value,

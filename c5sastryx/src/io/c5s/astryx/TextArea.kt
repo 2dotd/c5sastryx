@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.FieldTokens
 
 /**
@@ -66,6 +69,8 @@ public fun TextArea(
     val textColor = if (enabled) colors.textColor else colors.disabledTextColor
     val textStyle = FieldTokens.InputStyle.value.copy(color = textColor)
     val minHeight = FieldTokens.TextAreaMinHeight
+    val sync = rememberSyncedTextFieldState(value, onValueChange)
+    val state = sync.state
 
     Column(
         modifier = modifier,
@@ -88,8 +93,7 @@ public fun TextArea(
             )
         }
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = minHeight)
@@ -100,12 +104,15 @@ public fun TextArea(
                 },
             enabled = enabled,
             readOnly = isReadOnly,
+            inputTransformation = sync.inputTransformation,
             textStyle = textStyle,
-            singleLine = false,
-            minLines = rows,
+            lineLimits = TextFieldLineLimits.MultiLine(
+                minHeightInLines = rows,
+                maxHeightInLines = Int.MAX_VALUE,
+            ),
             interactionSource = interactionSource,
             cursorBrush = SolidColor(scheme.accent),
-            decorationBox = { innerTextField ->
+            decorator = TextFieldDecorator { innerTextField ->
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -115,7 +122,7 @@ public fun TextArea(
                         ),
                     contentAlignment = Alignment.TopStart,
                 ) {
-                    if (value.isEmpty() && placeholder != null) {
+                    if (state.text.isEmpty() && placeholder != null) {
                         Text(
                             text = placeholder,
                             style = FieldTokens.InputStyle.value,

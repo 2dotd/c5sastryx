@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,6 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.FieldTokens
 
 /**
@@ -53,6 +57,49 @@ public fun TextInput(
     trailingContent: (@Composable () -> Unit)? = null,
     onSubmit: (() -> Unit)? = null,
     colors: FieldColors = FieldDefaults.colors(),
+) {
+    TextInputCore(
+        label = label,
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        placeholder = placeholder,
+        description = description,
+        status = status,
+        size = size,
+        enabled = enabled,
+        isReadOnly = isReadOnly,
+        isRequired = isRequired,
+        isOptional = isOptional,
+        isLabelHidden = isLabelHidden,
+        leadingIcon = leadingIcon,
+        trailingContent = trailingContent,
+        onSubmit = onSubmit,
+        colors = colors,
+        inputTransformation = null,
+    )
+}
+
+@Composable
+internal fun TextInputCore(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    description: String? = null,
+    status: FieldStatus? = null,
+    size: ButtonSize = ButtonSize.Md,
+    enabled: Boolean = true,
+    isReadOnly: Boolean = false,
+    isRequired: Boolean = false,
+    isOptional: Boolean = false,
+    isLabelHidden: Boolean = false,
+    leadingIcon: ImageVector? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    onSubmit: (() -> Unit)? = null,
+    colors: FieldColors = FieldDefaults.colors(),
+    inputTransformation: InputTransformation? = null,
 ) {
     val inGroup = LocalInInputGroup.current
     val groupSize = LocalInputGroupSize.current
@@ -86,6 +133,8 @@ public fun TextInput(
     } else {
         FieldTokens.PaddingHorizontal
     }
+    val sync = rememberSyncedTextFieldState(value, onValueChange, inputTransformation)
+    val state = sync.state
 
     val controlModifier = Modifier
         .then(if (inGroup) Modifier.fillMaxHeight() else Modifier.fillMaxWidth())
@@ -124,26 +173,26 @@ public fun TextInput(
             )
         }
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             modifier = controlModifier,
             enabled = effectiveEnabled,
             readOnly = isReadOnly,
+            inputTransformation = sync.inputTransformation,
             textStyle = textStyle,
-            singleLine = true,
-            interactionSource = interactionSource,
-            cursorBrush = SolidColor(scheme.accent),
             keyboardOptions = if (onSubmit != null) {
                 KeyboardOptions(imeAction = ImeAction.Search)
             } else {
                 KeyboardOptions.Default
             },
-            keyboardActions = if (onSubmit != null) {
-                KeyboardActions(onSearch = { onSubmit() })
+            onKeyboardAction = if (onSubmit != null) {
+                KeyboardActionHandler { onSubmit() }
             } else {
-                KeyboardActions.Default
+                null
             },
-            decorationBox = { innerTextField ->
+            lineLimits = TextFieldLineLimits.SingleLine,
+            interactionSource = interactionSource,
+            cursorBrush = SolidColor(scheme.accent),
+            decorator = TextFieldDecorator { innerTextField ->
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -163,7 +212,7 @@ public fun TextInput(
                         modifier = Modifier.weight(1f),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (value.isEmpty() && placeholder != null) {
+                        if (state.text.isEmpty() && placeholder != null) {
                             Text(
                                 text = placeholder,
                                 style = FieldTokens.InputStyle.value,

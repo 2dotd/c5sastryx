@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +46,7 @@ public fun NumberInput(
         val next = (current + delta).coerceIn(min, max)
         onValueChange(formatNumber(next))
     }
-    TextInput(
+    TextInputCore(
         label = label,
         value = value,
         onValueChange = onValueChange,
@@ -83,7 +84,16 @@ public fun NumberInput(
             null
         },
         colors = colors,
+        inputTransformation = NumericInputTransformation,
     )
+}
+
+private val PartialNumberRegex = Regex("""^-?\d*(\.\d*)?$""")
+
+private val NumericInputTransformation = InputTransformation {
+    if (!PartialNumberRegex.matches(asCharSequence().toString())) {
+        revertAllChanges()
+    }
 }
 
 @Composable
