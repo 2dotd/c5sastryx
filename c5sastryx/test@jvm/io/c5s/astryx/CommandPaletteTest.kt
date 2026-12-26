@@ -3,10 +3,16 @@ package io.c5s.astryx
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -129,6 +135,39 @@ class CommandPaletteTest {
         waitForIdle()
         onNodeWithText("Type a command or search...").assertDoesNotExist()
         onNodeWithText("No results for deploy").assertExists()
+    }
+
+    @Test
+    fun commandPaletteSearchTypingUpdatesQueryAndDisplay() = runComposeUiTest {
+        val query = mutableStateOf("")
+        setContent {
+            C5Theme {
+                CommandPalette(
+                    onDismissRequest = {},
+                    query = query.value,
+                    onQueryChange = { query.value = it },
+                    content = {
+                        CommandPaletteEmpty(
+                            text = if (query.value.isEmpty()) "Start typing" else "Results for ${query.value}",
+                        )
+                    },
+                )
+            }
+        }
+        waitForIdle()
+        onNodeWithText("Type a command or search...").assertExists()
+        val field = onNode(hasSetTextAction())
+        field.performTextInput("deploy")
+        waitForIdle()
+        assertEquals("deploy", query.value)
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("deploy"),
+            ),
+        )
+        onNodeWithText("Type a command or search...").assertDoesNotExist()
+        onNodeWithText("Results for deploy").assertExists()
     }
 
     @Test

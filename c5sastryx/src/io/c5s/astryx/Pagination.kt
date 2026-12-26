@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.FieldTokens
 import io.c5s.astryx.tokens.PaginationTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
@@ -560,6 +565,12 @@ private fun PaginationPageInput(
     LaunchedEffect(focused) {
         if (!focused) commit()
     }
+    val sync = rememberSyncedTextFieldState(
+        value = text,
+        onValueChange = { text = it },
+        inputTransformation = PageInputTransformation,
+    )
+    val inputState = sync.state
 
     val textStyle = if (isSm) PaginationTokens.ItemStyleSm.value else PaginationTokens.ItemStyle.value
     val shape = ShapeKeyTokens.Element.value
@@ -576,21 +587,21 @@ private fun PaginationPageInput(
             maxLines = 1,
         )
         BasicTextField(
-            value = text,
-            onValueChange = { input -> text = input.filter { it.isDigit() }.take(6) },
+            state = inputState,
             modifier = Modifier
                 .width(size)
                 .height(size)
                 .background(colors.inputBackgroundColor, shape)
                 .border(PaginationTokens.BorderWidth, borderColor, shape),
             enabled = inputEnabled,
+            inputTransformation = sync.inputTransformation,
             textStyle = textStyle.copy(color = colors.inputTextColor, textAlign = TextAlign.Center),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactionSource,
             cursorBrush = SolidColor(C5Theme.colorScheme.accent),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { commit() }),
-            decorationBox = { innerTextField ->
+            onKeyboardAction = KeyboardActionHandler { commit() },
+            decorator = TextFieldDecorator { innerTextField ->
                 Box(contentAlignment = Alignment.Center) { innerTextField() }
             },
         )
@@ -603,4 +614,12 @@ private fun PaginationPageInput(
             )
         }
     }
+}
+
+private val PageInputTransformation = InputTransformation {
+    val filtered = asCharSequence().filter { it.isDigit() }.take(6).toString()
+    if (asCharSequence().toString() != filtered) {
+        replace(0, length, filtered)
+    }
+    selection = TextRange(filtered.length)
 }

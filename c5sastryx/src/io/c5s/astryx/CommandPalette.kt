@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,6 +54,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.c5s.astryx.icons.C5Icons
 import io.c5s.astryx.internal.OverlayTestTags
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.CommandPaletteTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
 
@@ -262,6 +265,8 @@ private fun PaletteSearchField(
     colors: CommandPaletteColors,
 ) {
     val textStyle = C5Theme.typography.fromToken(CommandPaletteTokens.InputTextStyle)
+    val sync = rememberSyncedTextFieldState(query, onQueryChange)
+    val state = sync.state
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -279,15 +284,15 @@ private fun PaletteSearchField(
             tint = colors.iconColor,
         )
         BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
+            state = state,
             modifier = Modifier.weight(1f).height(CommandPaletteTokens.InputHeight),
-            singleLine = true,
+            inputTransformation = sync.inputTransformation,
             textStyle = textStyle.copy(color = colors.contentColor),
+            lineLimits = TextFieldLineLimits.SingleLine,
             cursorBrush = SolidColor(C5Theme.colorScheme.accent),
-            decorationBox = { innerTextField ->
+            decorator = TextFieldDecorator { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) {
+                    if (state.text.isEmpty()) {
                         Text(
                             text = placeholder,
                             style = textStyle,
