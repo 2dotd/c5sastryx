@@ -7,7 +7,7 @@ internal object CalendarTokens {
     val MinWidth = 220.dp
     val HeaderGap = SpacingTokens.spacing2
     val HeaderMarginBottom = SpacingTokens.spacing2
-    val MonthLabelStyle = TypographyKeyTokens.Label
+    val MonthLabelStyle = TypographyKeyTokens.Heading4
     val MonthsGap = SpacingTokens.spacing4
 
     val CellSize = SizeTokens.elementMd
@@ -29,4 +29,5 @@ internal object CalendarTokens {
     val WeekNumberStyle = TypographyKeyTokens.Supporting
     val WeekNumberColor = ColorSchemeKeyTokens.TextSecondary
     val WeekNumberWidth = SizeTokens.elementMd
+    val NavButtonSize = SizeTokens.elementMd
 }

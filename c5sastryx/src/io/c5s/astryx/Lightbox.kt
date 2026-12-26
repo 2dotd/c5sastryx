@@ -8,7 +8,10 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -31,12 +34,14 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.tokens.LightboxTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
 
@@ -54,10 +59,10 @@ public data class LightboxColors(
 
 /** Defaults for [Lightbox]. */
 public object LightboxDefaults {
-    /** Insets from the viewport edges for controls, counter and caption (spacing step 3 = 12dp). */
+    /** Insets from the viewport edges for controls and counter (spacing step 3 = 12dp). */
     public val inset: Dp = LightboxTokens.Inset
 
-    /** Diameter of the circular close/prev/next controls (36dp). */
+    /** Diameter of the circular close/prev/next controls (32dp). */
     public val controlSize: Dp = LightboxTokens.ControlSize
 
     /** Maximum caption width (600dp). */
@@ -201,88 +206,101 @@ public fun Lightbox(
                 }
             }
             if (pages > 1) {
-                Surface(
+                Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(LightboxDefaults.inset)
                         .pointerInput(Unit) { detectTapGestures {} },
-                    shape = LightboxTokens.CounterShape.value,
-                    color = colors.counterBackingColor,
-                    contentColor = colors.counterContentColor,
                 ) {
-                    Box(
-                        modifier = Modifier.padding(
-                            horizontal = LightboxTokens.CounterPaddingInline,
-                            vertical = LightboxTokens.CounterPaddingBlock,
-                        ),
+                    Surface(
+                        modifier = Modifier.testTag(OverlayTestTags.LightboxCounter),
+                        shape = LightboxTokens.CounterShape.value,
+                        color = colors.counterBackingColor,
+                        contentColor = colors.counterContentColor,
                     ) {
-                        Text(
-                            text = "${current + 1} / $pages",
-                            style = LightboxTokens.CounterTextStyle.value,
-                            color = colors.counterContentColor,
-                            maxLines = 1,
-                        )
+                        Box(
+                            modifier = Modifier.padding(
+                                horizontal = LightboxTokens.CounterPaddingInline,
+                                vertical = LightboxTokens.CounterPaddingBlock,
+                            ),
+                        ) {
+                            Text(
+                                text = "${current + 1} / $pages",
+                                style = LightboxTokens.CounterTextStyle.value,
+                                color = colors.counterContentColor,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
             LightboxControl(
                 icon = C5Icons.Close,
                 label = "Close",
+                tag = OverlayTestTags.LightboxClose,
                 onClick = onDismissRequest,
                 enabled = true,
                 colors = colors,
                 interactionSource = controlInteraction,
                 indication = controlIndication,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(LightboxDefaults.inset),
+                modifier = Modifier.align(Alignment.TopEnd),
             )
             if (pages > 1) {
                 LightboxControl(
                     icon = C5Icons.ChevronLeft,
                     label = "Previous",
+                    tag = OverlayTestTags.LightboxPrev,
                     onClick = { navigate(-1) },
                     enabled = current > 0,
                     colors = colors,
                     interactionSource = controlInteraction,
                     indication = controlIndication,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(LightboxDefaults.inset),
+                    modifier = Modifier.align(Alignment.CenterStart),
                 )
                 LightboxControl(
                     icon = C5Icons.ChevronRight,
                     label = "Next",
+                    tag = OverlayTestTags.LightboxNext,
                     onClick = { navigate(1) },
                     enabled = current < pages - 1,
                     colors = colors,
                     interactionSource = controlInteraction,
                     indication = controlIndication,
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(LightboxDefaults.inset),
+                    modifier = Modifier.align(Alignment.CenterEnd),
                 )
             }
             if (!caption.isNullOrEmpty()) {
-                Surface(
+                Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(LightboxDefaults.inset)
-                        .widthIn(max = LightboxDefaults.captionMaxWidth)
-                        .pointerInput(Unit) { detectTapGestures {} },
-                    shape = LightboxTokens.CaptionShape.value,
-                    color = colors.captionBackingColor,
-                    contentColor = colors.captionContentColor,
+                        .fillMaxWidth()
+                        .background(colors.captionBackingColor)
+                        .pointerInput(Unit) { detectTapGestures {} }
+                        .testTag(OverlayTestTags.LightboxCaption)
+                        .padding(bottom = LightboxTokens.CaptionBandPaddingBottom),
                 ) {
-                    Text(
-                        text = caption,
-                        modifier = Modifier.padding(
-                            horizontal = LightboxTokens.CaptionPaddingInline,
-                            vertical = LightboxTokens.CaptionPaddingBlock,
-                        ),
-                        style = LightboxTokens.CaptionTextStyle.value,
-                        color = colors.captionContentColor,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(LightboxTokens.CaptionBandHeight),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Text(
+                            text = caption,
+                            modifier = Modifier
+                                .widthIn(max = LightboxDefaults.captionMaxWidth)
+                                .testTag(OverlayTestTags.LightboxCaptionText)
+                                .padding(
+                                    start = LightboxTokens.CaptionPaddingInline,
+                                    end = LightboxTokens.CaptionPaddingInline,
+                                    top = LightboxTokens.CaptionPaddingTop,
+                                    bottom = LightboxTokens.CaptionPaddingBottom,
+                                ),
+                            style = LightboxTokens.CaptionTextStyle.value,
+                            color = colors.captionContentColor,
+                            maxLines = 2,
+                        )
+                    }
                 }
             }
         }
@@ -293,6 +311,7 @@ public fun Lightbox(
 private fun LightboxControl(
     icon: ImageVector,
     label: String,
+    tag: String,
     onClick: () -> Unit,
     enabled: Boolean,
     colors: LightboxColors,
@@ -301,23 +320,21 @@ private fun LightboxControl(
     modifier: Modifier = Modifier,
 ) {
     val shape = ShapeKeyTokens.Full.value
-    Box(
-        modifier = modifier
-            .alpha(if (enabled) 1f else LightboxTokens.ControlDisabledAlpha)
-            .clip(shape)
-            .background(colors.controlBackingColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = indication,
-                enabled = enabled,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(modifier = modifier.padding(LightboxDefaults.inset)) {
         Box(
-            modifier = Modifier.padding(
-                (LightboxDefaults.controlSize - LightboxTokens.ControlIconSize) / 2,
-            ),
+            modifier = Modifier
+                .size(LightboxDefaults.controlSize)
+                .testTag(tag)
+                .alpha(if (enabled) 1f else LightboxTokens.ControlDisabledAlpha)
+                .clip(shape)
+                .background(colors.controlBackingColor)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = indication,
+                    enabled = enabled,
+                    onClick = onClick,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,

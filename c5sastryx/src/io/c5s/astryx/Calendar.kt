@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -106,6 +107,9 @@ public object CalendarDefaults {
     /** Default day-cell size (32dp) and selectable day circle (28dp). */
     public val cellSize = CalendarTokens.CellSize
     public val daySize: Dp = CalendarTokens.DaySize
+
+    /** Month navigation button size (32dp, Astryx default medium ghost icon button). */
+    public val navButtonSize: Dp = CalendarTokens.NavButtonSize
 }
 
 /**
@@ -156,7 +160,8 @@ public fun Calendar(
     Column(
         modifier = modifier
             .padding(CalendarTokens.ContainerPadding)
-            .widthIn(min = CalendarTokens.MinWidth),
+            .widthIn(min = CalendarTokens.MinWidth)
+            .width(IntrinsicSize.Max),
     ) {
         Row(
             modifier = Modifier
@@ -174,7 +179,7 @@ public fun Calendar(
                     visibleMonth = target.month
                 },
                 variant = ButtonVariant.Ghost,
-                size = ButtonSize.Sm,
+                size = ButtonSize.Md,
             )
             Text(
                 text = monthRangeLabel(visibleYear, visibleMonth, months),
@@ -192,7 +197,7 @@ public fun Calendar(
                     visibleMonth = target.month
                 },
                 variant = ButtonVariant.Ghost,
-                size = ButtonSize.Sm,
+                size = ButtonSize.Md,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(CalendarTokens.MonthsGap)) {

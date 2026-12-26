@@ -8,25 +8,27 @@ internal object LightboxTokens {
     const val ControlBackingAlpha = 0.75f
     val ContentColor = ColorSchemeKeyTokens.OnDark
     val Inset = SpacingTokens.spacing3
-    val ControlSize = SizeTokens.elementLg
-    val ControlIconSize = 20.dp
+    val ControlSize = SizeTokens.elementMd
+    val ControlIconSize = 16.dp
     const val ControlDisabledAlpha = 0.4f
     const val MaxZoom = 4f
 
     val CounterShape = ShapeKeyTokens.Full
     val CounterBackingColor = ColorSchemeKeyTokens.OnLight
     const val CounterBackingAlpha = 0.75f
-    val CounterTextStyle = TypographyKeyTokens.Supporting
+    val CounterTextStyle = TypographyKeyTokens.Body
     val CounterTextColor = ColorSchemeKeyTokens.OnDark
     val CounterPaddingInline = SpacingTokens.spacing2
-    val CounterPaddingBlock = SpacingTokens.spacing05
+    val CounterPaddingBlock = 0.dp
 
     val CaptionMaxWidth = 600.dp
-    val CaptionShape = ShapeKeyTokens.Container
+    val CaptionBandHeight = 48.dp
+    val CaptionBandPaddingBottom = SpacingTokens.spacing3
     val CaptionBackingColor = ColorSchemeKeyTokens.OnLight
     const val CaptionBackingAlpha = 0.9f
     val CaptionTextStyle = TypographyKeyTokens.Body
     val CaptionTextColor = ColorSchemeKeyTokens.OnDark
     val CaptionPaddingInline = SpacingTokens.spacing3
-    val CaptionPaddingBlock = SpacingTokens.spacing2
+    val CaptionPaddingTop = SpacingTokens.spacing2
+    val CaptionPaddingBottom = 0.dp
 }

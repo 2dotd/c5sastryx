@@ -16,6 +16,7 @@ internal object CommandPaletteTokens {
     val InputIconSize = 16.dp
     val InputIconColor = ColorSchemeKeyTokens.TextSecondary
     val InputTextStyle = TypographyKeyTokens.Body
+    val InputHeight = 20.dp
     val PlaceholderColor = ColorSchemeKeyTokens.TextSecondary
     val DividerColor = ColorSchemeKeyTokens.Border
     val DividerHeight = SizeTokens.borderWidth

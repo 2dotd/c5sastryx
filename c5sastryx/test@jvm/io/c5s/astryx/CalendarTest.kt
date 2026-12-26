@@ -18,6 +18,7 @@ class CalendarTest {
     fun calendarDefaultsUseAstryxTokens() {
         assertEquals(32.dp, CalendarDefaults.cellSize)
         assertEquals(28.dp, CalendarDefaults.daySize)
+        assertEquals(32.dp, CalendarDefaults.navButtonSize)
     }
 
     @Test

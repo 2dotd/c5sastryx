@@ -18,7 +18,7 @@ class LightboxTest {
     @Test
     fun lightboxDefaultsUseAstryxTokens() {
         assertEquals(12.dp, LightboxDefaults.inset)
-        assertEquals(36.dp, LightboxDefaults.controlSize)
+        assertEquals(32.dp, LightboxDefaults.controlSize)
         assertEquals(600.dp, LightboxDefaults.captionMaxWidth)
     }
 

@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.tokens.CommandPaletteTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
 
@@ -198,13 +200,13 @@ public fun CommandPalette(
             )
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.TopCenter,
+                contentAlignment = Alignment.Center,
             ) {
                 Surface(
                     modifier = Modifier
-                        .padding(top = C5Theme.spacing.spacing12)
                         .width(width)
                         .heightIn(max = maxHeight)
+                        .testTag(OverlayTestTags.CommandPaletteSurface)
                         .semantics { paneTitle = label }
                         .graphicsLayer {
                             alpha = progress
@@ -279,7 +281,7 @@ private fun PaletteSearchField(
         BasicTextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).height(CommandPaletteTokens.InputHeight),
             singleLine = true,
             textStyle = textStyle.copy(color = colors.contentColor),
             cursorBrush = SolidColor(C5Theme.colorScheme.accent),
