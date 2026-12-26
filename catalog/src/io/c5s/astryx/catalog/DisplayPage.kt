@@ -8,6 +8,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.c5s.astryx.Carousel
+import io.c5s.astryx.Citation
+import io.c5s.astryx.CitationSource
+import io.c5s.astryx.CitationVariant
+import io.c5s.astryx.Collapsible
+import io.c5s.astryx.CollapsibleGroup
+import io.c5s.astryx.CollapsibleGroupType
+import io.c5s.astryx.CommentPin
+import io.c5s.astryx.CommentUser
+import io.c5s.astryx.OverflowList
+import io.c5s.astryx.Timer
+import io.c5s.astryx.TimerFormat
+import io.c5s.astryx.TimerTextType
+import io.c5s.astryx.TreeList
+import io.c5s.astryx.TreeListItemData
 import io.c5s.astryx.Banner
 import io.c5s.astryx.BannerContainer
 import io.c5s.astryx.BannerStatus
@@ -285,6 +300,103 @@ public fun DisplayPage() {
                             onChange = { page = it },
                             totalPages = 8,
                             variant = PaginationVariant.Input,
+                        )
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Tree & Overflow") {
+            CatalogSection(title = "TreeList & OverflowList") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "TreeList") {
+                        TreeList(
+                            items = listOf(
+                                TreeListItemData(
+                                    id = "src",
+                                    label = "src",
+                                    children = listOf(
+                                        TreeListItemData(id = "main", label = "main.kt", onClick = {}),
+                                        TreeListItemData(id = "ui", label = "ui.kt", onClick = {}),
+                                    ),
+                                ),
+                                TreeListItemData(id = "docs", label = "docs", onClick = {}),
+                            ),
+                        )
+                    }
+                    ComponentCard(annotation = "OverflowList · maxRows = 1") {
+                        OverflowList(count = 8, maxRows = 1) { index ->
+                            Card { Text("Tag ${index + 1}") }
+                        }
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Timer, Collapsible & Carousel") {
+            CatalogSection(title = "Timer, Collapsible & Carousel") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Timer") {
+                        Timer(
+                            startTimeMillis = 0L,
+                            format = TimerFormat.Elapsed,
+                            type = TimerTextType.Body,
+                        )
+                    }
+                    ComponentCard(annotation = "Collapsible · multiple group") {
+                        CollapsibleGroup(type = CollapsibleGroupType.Multiple) {
+                            Column {
+                                Collapsible(
+                                    trigger = { Text("Advanced") },
+                                    value = "adv",
+                                ) {
+                                    Text("Body")
+                                }
+                                Collapsible(
+                                    trigger = { Text("Details") },
+                                    value = "det",
+                                    defaultIsOpen = false,
+                                ) {
+                                    Text("Body 2")
+                                }
+                            }
+                        }
+                    }
+                    ComponentCard(annotation = "Carousel") {
+                        Carousel(itemCount = 4) { index ->
+                            Card { Text("Slide ${index + 1}") }
+                        }
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Citation & CommentPin") {
+            CatalogSection(title = "Citation & CommentPin") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Citation") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing3)) {
+                            Citation(
+                                source = CitationSource(title = "Design tokens", url = "https://example.com"),
+                                number = 1,
+                            )
+                            Citation(
+                                source = CitationSource(title = "Spec"),
+                                number = 2,
+                                variant = CitationVariant.Number,
+                            )
+                        }
+                    }
+                    ComponentCard(annotation = "CommentPin") {
+                        CommentPin(
+                            label = "Review comment",
+                            participants = kotlin.collections.List(3) {
+                                CommentUser(id = "u$it", name = "User $it")
+                            },
+                            threadCount = 3,
+                            unreadCount = 1,
+                            isHighlighted = true,
+                            onClick = {},
                         )
                     }
                 }
