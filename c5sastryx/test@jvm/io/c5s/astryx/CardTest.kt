@@ -265,4 +265,60 @@ class CardTest {
             onNodeWithText("label text", useUnmergedTree = true).assertExists()
         }
     }
+
+    @Test
+    fun cardVariantsKeepFullSixteenDpInsetForBorderAndContent() {
+        runComposeUiTest {
+            setContent {
+                C5Theme(sizes = Sizes(borderWidth = 4.dp)) {
+                    Column {
+                        Card(modifier = Modifier.testTag("defaultCard")) {
+                            Box(Modifier.size(40.dp, 24.dp))
+                        }
+                        Card(
+                            variant = CardVariant.Transparent,
+                            modifier = Modifier.testTag("transparentCard"),
+                        ) {
+                            Box(Modifier.size(40.dp, 24.dp))
+                        }
+                    }
+                }
+            }
+            for (tag in listOf("defaultCard", "transparentCard")) {
+                val size = onNodeWithTag(tag).fetchSemanticsNode().size
+                assertEquals(72, size.width, "$tag width")
+                assertEquals(56, size.height, "$tag height")
+            }
+        }
+    }
+
+    @Test
+    fun interactiveCardsKeepFullSixteenDpInset() {
+        runComposeUiTest {
+            setContent {
+                C5Theme {
+                    Column {
+                        ClickableCard(
+                            onClick = {},
+                            modifier = Modifier.testTag("clickableCard"),
+                        ) {
+                            Box(Modifier.size(40.dp, 24.dp))
+                        }
+                        SelectableCard(
+                            selected = false,
+                            onClick = {},
+                            modifier = Modifier.testTag("selectableCard"),
+                        ) {
+                            Box(Modifier.size(40.dp, 24.dp))
+                        }
+                    }
+                }
+            }
+            for (tag in listOf("clickableCard", "selectableCard")) {
+                val size = onNodeWithTag(tag).fetchSemanticsNode().size
+                assertEquals(72, size.width, "$tag width")
+                assertEquals(56, size.height, "$tag height")
+            }
+        }
+    }
 }

@@ -146,7 +146,7 @@ public fun Card(
         contentColor = colors.contentColor,
         border = if (hasBorder) BorderStroke(borderWidth, colors.borderColor) else null,
     ) {
-        Box(modifier = Modifier.padding(contentPadding(padding, hasBorder, borderWidth))) {
+        Box(modifier = Modifier.padding(contentPadding(padding))) {
             content()
         }
     }
@@ -203,7 +203,7 @@ public fun ClickableCard(
         border = if (hasBorder) BorderStroke(borderWidth, borderColor) else null,
         interactionSource = source,
     ) {
-        Box(modifier = Modifier.padding(contentPadding(padding, hasBorder, borderWidth))) {
+        Box(modifier = Modifier.padding(contentPadding(padding))) {
             content()
         }
     }
@@ -244,7 +244,7 @@ public fun SelectableCard(
     )
     val restingBorder = if (isSelected) selectedColor else colors.borderColor
     val borderColor = lerp(restingBorder, emphasizedBorder, hoverFraction)
-    val contentPadding = contentPadding(padding, hasBorder, borderWidth)
+    val contentPadding = contentPadding(padding)
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -295,8 +295,10 @@ public fun SelectableCard(
     }
 }
 
-private fun contentPadding(padding: Dp, hasBorder: Boolean, borderWidth: Dp): Dp =
-    if (hasBorder) (padding - borderWidth).coerceAtLeast(CardTokens.Zero) else padding
+private fun contentPadding(padding: Dp): Dp =
+    // Surface draws the border as an overlay (it takes no layout space), so keep the full padding
+    // to get the Astryx total inset of 16dp from the card edge (1dp border + 15dp gap).
+    padding.coerceAtLeast(CardTokens.Zero)
 
 private fun Modifier.c5InsetRing(
     visible: Boolean,
