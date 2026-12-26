@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,7 +126,6 @@ public fun BreadcrumbItem(
         }
         Row(
             modifier = Modifier
-                .height(if (size == BreadcrumbsSize.Supporting) 20.dp else 24.dp)
                 .then(
                     if (onClick != null && !isCurrent && !isDisabled) {
                         Modifier.clickable(role = Role.Button, onClick = onClick)

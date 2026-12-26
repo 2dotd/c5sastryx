@@ -2,10 +2,13 @@ package io.c5s.astryx
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.tokens.BreadcrumbsTokens
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,6 +67,25 @@ class BreadcrumbsTest {
             onNodeWithText("Settings").assertIsSelected()
         }
         assertEquals(true, clicked)
+    }
+
+    @Test
+    fun breadcrumbItemHeightFollowsPaddingAndLineHeight() = runComposeUiTest {
+        setContent {
+            C5Theme {
+                androidx.compose.foundation.layout.Column {
+                    BreadcrumbItem(label = "Default")
+                    BreadcrumbItem(label = "Small", size = BreadcrumbsSize.Supporting)
+                    BreadcrumbItem(label = "Current", isCurrent = true)
+                }
+            }
+        }
+        assertEquals(28.dp, BreadcrumbsTokens.ItemHeight)
+        for (label in listOf("Default", "Small", "Current")) {
+            val bounds = onNodeWithText(label).getUnclippedBoundsInRoot()
+            assertEquals(BreadcrumbsTokens.ItemHeight, bounds.bottom - bounds.top)
+            assertEquals(28.dp, bounds.bottom - bounds.top)
+        }
     }
 
     @Test

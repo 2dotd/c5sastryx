@@ -4,6 +4,7 @@ internal object BreadcrumbsTokens {
     val Gap = SpacingTokens.spacing1
     val ItemGap = SpacingTokens.spacing1
     val ItemPaddingBlock = SpacingTokens.spacing1
+    val ItemHeight = SpacingTokens.spacing7
     val IconSize = SpacingTokens.spacing4
     val SeparatorSize = SpacingTokens.spacing3
     val SeparatorPaddingBlock = SpacingTokens.spacing1
