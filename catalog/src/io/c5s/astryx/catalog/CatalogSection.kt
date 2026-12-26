@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.c5s.astryx.C5Theme
@@ -111,6 +112,7 @@ fun PageScaffold(
     ) {
         Text(
             text = title,
+            modifier = Modifier.testTag("page-title"),
             style = C5Theme.typography.heading1,
             color = C5Theme.colorScheme.textPrimary,
         )

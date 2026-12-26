@@ -5,8 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -74,7 +73,7 @@ class CatalogSmokeTest {
 
         CatalogPage.entries.forEach { entry ->
             onNodeWithTag("nav-${entry.name}").performClick()
-            onAllNodesWithText(entry.label).assertCountEquals(2)
+            onNodeWithTag("page-title").assertTextEquals(entry.label)
         }
 
         onNodeWithTag("theme-toggle").performClick()
@@ -84,7 +83,7 @@ class CatalogSmokeTest {
 
         CatalogPage.entries.forEach { entry ->
             onNodeWithTag("nav-${entry.name}").performClick()
-            onAllNodesWithText(entry.label).assertCountEquals(2)
+            onNodeWithTag("page-title").assertTextEquals(entry.label)
         }
 
         onNodeWithTag("theme-toggle").performClick()
