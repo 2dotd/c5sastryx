@@ -4,6 +4,9 @@ dependencies:
   - //c5sastryx
   - $compose.desktop.currentOs
 
+test-dependencies:
+  - $compose.uiTest
+
 settings:
   compose: enabled
   jvm:
