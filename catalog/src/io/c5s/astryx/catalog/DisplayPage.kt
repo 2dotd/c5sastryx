@@ -8,15 +8,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import io.c5s.astryx.Carousel
 import io.c5s.astryx.Citation
 import io.c5s.astryx.CitationSource
 import io.c5s.astryx.CitationVariant
+import io.c5s.astryx.CodeBlock
+import io.c5s.astryx.CodeDiff
+import io.c5s.astryx.CodeDiffSource
+import io.c5s.astryx.CodeDiffViewMode
 import io.c5s.astryx.Collapsible
 import io.c5s.astryx.CollapsibleGroup
 import io.c5s.astryx.CollapsibleGroupType
 import io.c5s.astryx.CommentPin
 import io.c5s.astryx.CommentUser
+import io.c5s.astryx.Markdown
+import io.c5s.astryx.MarkdownSource
+import io.c5s.astryx.Outline
+import io.c5s.astryx.OutlineItem
 import io.c5s.astryx.OverflowList
 import io.c5s.astryx.Timer
 import io.c5s.astryx.TimerFormat
@@ -397,6 +406,120 @@ public fun DisplayPage() {
                             unreadCount = 1,
                             isHighlighted = true,
                             onClick = {},
+                        )
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Docs & Code") {
+            CatalogSection(title = "Outline") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Outline · controlled active item") {
+                        var active by remember { mutableStateOf("intro") }
+                        Outline(
+                            items = listOf(
+                                OutlineItem(id = "intro", label = "Introduction", level = 2),
+                                OutlineItem(id = "setup", label = "Setup", level = 3),
+                                OutlineItem(id = "usage", label = "Usage", level = 3),
+                                OutlineItem(id = "api", label = "API reference", level = 2),
+                            ),
+                            activeId = active,
+                            onActiveIdChange = { active = it },
+                        )
+                    }
+                    ComponentCard(annotation = "Outline · compact") {
+                        Outline(
+                            items = listOf(
+                                OutlineItem(id = "overview", label = "Overview", level = 2),
+                                OutlineItem(id = "details", label = "Details", level = 3),
+                            ),
+                            density = io.c5s.astryx.OutlineDensity.Compact,
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "Markdown") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Markdown · headings, lists, table, quote, code, citation") {
+                        Markdown(
+                            markdown = """
+                                # Release notes
+
+                                Intro with **bold**, *italic*, `inline code` and a citation [docs].
+
+                                - Fast rendering
+                                - Accessible semantics
+
+                                1. Draft
+                                2. Publish
+
+                                - [x] Tests passing
+                                - [ ] Docs updated
+
+                                | Item | Status |
+                                | --- | --- |
+                                | Markdown | Ready |
+                                | CodeDiff | Ready |
+
+                                > Quoted guidance for authors.
+
+                                ```kotlin
+                                fun greet() = "hello"
+                                ```
+                            """.trimIndent(),
+                            sources = mapOf(
+                                "docs" to MarkdownSource(
+                                    title = "Astryx Docs",
+                                    url = "https://example.com/docs",
+                                ),
+                            ),
+                            contentWidth = 560.dp,
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "CodeBlock") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "CodeBlock · title, language, line numbers, highlight") {
+                        CodeBlock(
+                            code = "fun greet(name: String): String {\n    return \"Hello, \$name!\"\n}",
+                            title = "Greeting.kt",
+                            language = "kotlin",
+                            hasLineNumbers = true,
+                            highlightLines = listOf(2),
+                        )
+                    }
+                    ComponentCard(annotation = "CodeBlock · collapsed long snippet") {
+                        CodeBlock(
+                            code = (1..12).joinToString("\n") { "val value$it = $it" },
+                            language = "kotlin",
+                            isCollapsible = true,
+                            collapsibleThreshold = 10,
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "CodeDiff") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "CodeDiff · unified") {
+                        CodeDiff(
+                            source = CodeDiffSource.Versions(
+                                before = "val greeting = \"Hello\"\nval count = 1",
+                                after = "val greeting = \"Hello, world\"\nval count = 2\nval active = true",
+                                path = "Greeting.kt",
+                            ),
+                            language = "kotlin",
+                        )
+                    }
+                    ComponentCard(annotation = "CodeDiff · split view") {
+                        CodeDiff(
+                            source = CodeDiffSource.Versions(
+                                before = "old value",
+                                after = "new value",
+                                path = "Example.txt",
+                            ),
+                            viewMode = CodeDiffViewMode.Split,
                         )
                     }
                 }
