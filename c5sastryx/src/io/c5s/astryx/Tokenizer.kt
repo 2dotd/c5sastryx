@@ -74,6 +74,7 @@ public fun Tokenizer(
     isOptional: Boolean = false,
     isLabelHidden: Boolean = false,
     colors: FieldColors = TokenizerDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     var input by remember { mutableStateOf("") }
     val sync = rememberSyncedTextFieldState(
@@ -87,7 +88,7 @@ public fun Tokenizer(
     val focused by interactionSource.collectIsFocusedAsState()
     val borderColor = when {
         !enabled -> colors.disabledBorderColor
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
+        status != null -> colors.statusBorderColor(status.type)
         focused -> colors.containerBorderColorFocused
         else -> colors.containerBorderColor
     }
@@ -131,6 +132,12 @@ public fun Tokenizer(
                 color = colors.descriptionColor,
             )
         }
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = colors,
+            isDisabled = !enabled,
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -239,6 +246,7 @@ public fun Tokenizer(
                 )
             }
         }
+        }
         if (remainingSuggestions.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -269,9 +277,6 @@ public fun Tokenizer(
                     }
                 }
             }
-        }
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = !enabled, colors = colors)
         }
     }
 }

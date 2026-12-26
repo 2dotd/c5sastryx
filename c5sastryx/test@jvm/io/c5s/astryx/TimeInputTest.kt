@@ -50,7 +50,7 @@ class TimeInputTest {
         assertEquals(scheme.backgroundSurface, colors?.containerColor)
         assertEquals(scheme.borderControl, colors?.containerBorderColor)
         assertEquals(scheme.accent, colors?.containerBorderColorFocused)
-        assertEquals(scheme.error, colors?.containerBorderColorError)
+        assertEquals(scheme.borderError, colors?.containerBorderColorError)
         assertEquals(scheme.textPrimary, colors?.textColor)
     }
 

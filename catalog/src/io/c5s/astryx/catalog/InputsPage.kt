@@ -26,6 +26,7 @@ import io.c5s.astryx.DateInputFormat
 import io.c5s.astryx.Field
 import io.c5s.astryx.FieldStatus
 import io.c5s.astryx.FieldStatusType
+import io.c5s.astryx.FieldStatusVariant
 import io.c5s.astryx.FileInput
 import io.c5s.astryx.FormLayout
 import io.c5s.astryx.IconButton
@@ -354,6 +355,34 @@ public fun InputsPage() {
                             onValueChange = {},
                             enabled = false,
                             isOptional = true,
+                        )
+                    }
+                    ComponentCard(annotation = "Status variants · attached · detached · tooltip") {
+                        TextInput(
+                            label = "Attached (default)",
+                            value = "bad@",
+                            onValueChange = {},
+                            status = FieldStatus("Enter a valid email address", FieldStatusType.Error),
+                        )
+                        TextInput(
+                            label = "Detached",
+                            value = "short",
+                            onValueChange = {},
+                            status = FieldStatus("Use at least 8 characters", FieldStatusType.Warning),
+                            statusVariant = FieldStatusVariant.Detached,
+                        )
+                        TextInput(
+                            label = "Tooltip",
+                            value = "ada",
+                            onValueChange = {},
+                            status = FieldStatus("Username is available", FieldStatusType.Success),
+                            statusVariant = FieldStatusVariant.Tooltip,
+                        )
+                        TextArea(
+                            label = "Bio",
+                            value = "",
+                            onValueChange = {},
+                            status = FieldStatus("Bio is required", FieldStatusType.Error),
                         )
                     }
                     ComponentCard(annotation = "TextInput · success status") {

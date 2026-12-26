@@ -2,6 +2,13 @@ package io.c5s.astryx
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,12 +41,28 @@ public enum class FieldStatusType {
     Success,
 }
 
-/** Status line shown under a field: a message plus its semantic tone. */
+/**
+ * Field status: a semantic tone plus an optional message. A blank [message] shows only the
+ * colored border and on-field icon (Astryx `status` with no `message`).
+ */
 @Immutable
 public data class FieldStatus(
     val message: String,
     val type: FieldStatusType = FieldStatusType.Error,
 )
+
+/**
+ * Where a field control places its status message (Astryx `statusVariant`).
+ * - [Attached] (default): a tinted box tucked directly under a bordered control.
+ * - [Detached]: a separate tinted box 4dp below the field, with its own icon (use for
+ *   checkboxes, switches, sliders and other controls without a fixed-height border).
+ * - [Tooltip]: no message box; the on-field status icon reveals the message in a tooltip.
+ */
+public enum class FieldStatusVariant {
+    Attached,
+    Detached,
+    Tooltip,
+}
 
 /** Colors shared by the Field family and text inputs. */
 @Immutable
@@ -62,6 +85,18 @@ public data class FieldColors(
     val successColor: Color,
     val groupTextColor: Color,
     val groupDisabledTextColor: Color,
+    val errorBorderColor: Color = Color.Unspecified,
+    val warningBorderColor: Color = Color.Unspecified,
+    val successBorderColor: Color = Color.Unspecified,
+    val errorIconColor: Color = Color.Unspecified,
+    val warningIconColor: Color = Color.Unspecified,
+    val successIconColor: Color = Color.Unspecified,
+    val errorMutedColor: Color = Color.Unspecified,
+    val warningMutedColor: Color = Color.Unspecified,
+    val successMutedColor: Color = Color.Unspecified,
+    val onErrorMutedColor: Color = Color.Unspecified,
+    val onWarningMutedColor: Color = Color.Unspecified,
+    val onSuccessMutedColor: Color = Color.Unspecified,
 )
 
 /** Defaults for [Field], [InputGroup], [TextInput], [TextArea] and [NumberInput]. */
@@ -86,7 +121,31 @@ public object FieldDefaults {
         successColor: Color = FieldTokens.SuccessColor.value,
         groupTextColor: Color = FieldTokens.GroupTextColor.value,
         groupDisabledTextColor: Color = FieldTokens.GroupDisabledTextColor.value,
+        errorBorderColor: Color = FieldTokens.ErrorBorderColor.value,
+        warningBorderColor: Color = FieldTokens.WarningBorderColor.value,
+        successBorderColor: Color = FieldTokens.SuccessBorderColor.value,
+        errorIconColor: Color = FieldTokens.ErrorIconColor.value,
+        warningIconColor: Color = FieldTokens.WarningIconColor.value,
+        successIconColor: Color = FieldTokens.SuccessIconColor.value,
+        errorMutedColor: Color = FieldTokens.ErrorMutedColor.value,
+        warningMutedColor: Color = FieldTokens.WarningMutedColor.value,
+        successMutedColor: Color = FieldTokens.SuccessMutedColor.value,
+        onErrorMutedColor: Color = FieldTokens.OnErrorMutedColor.value,
+        onWarningMutedColor: Color = FieldTokens.OnWarningMutedColor.value,
+        onSuccessMutedColor: Color = FieldTokens.OnSuccessMutedColor.value,
     ): FieldColors = FieldColors(
+        errorBorderColor = errorBorderColor,
+        warningBorderColor = warningBorderColor,
+        successBorderColor = successBorderColor,
+        errorIconColor = errorIconColor,
+        warningIconColor = warningIconColor,
+        successIconColor = successIconColor,
+        errorMutedColor = errorMutedColor,
+        warningMutedColor = warningMutedColor,
+        successMutedColor = successMutedColor,
+        onErrorMutedColor = onErrorMutedColor,
+        onWarningMutedColor = onWarningMutedColor,
+        onSuccessMutedColor = onSuccessMutedColor,
         containerColor = containerColor,
         containerBorderColor = containerBorderColor,
         containerBorderColorFocused = containerBorderColorFocused,
@@ -137,6 +196,142 @@ internal fun FieldColors.statusIcon(type: FieldStatusType): ImageVector = when (
     FieldStatusType.Success -> C5Icons.Success
 }
 
+private fun Color.orElse(fallback: Color): Color = if (isSpecified) this else fallback
+
+/** Control border for a status (`--color-border-<type>`); it wins over focus, as in Astryx. */
+internal fun FieldColors.statusBorderColor(type: FieldStatusType): Color = when (type) {
+    FieldStatusType.Error -> errorBorderColor.orElse(containerBorderColorError)
+    FieldStatusType.Warning -> warningBorderColor.orElse(warningColor)
+    FieldStatusType.Success -> successBorderColor.orElse(successColor)
+}
+
+internal fun FieldColors.statusIconColor(type: FieldStatusType): Color = when (type) {
+    FieldStatusType.Error -> errorIconColor.orElse(errorColor)
+    FieldStatusType.Warning -> warningIconColor.orElse(warningColor)
+    FieldStatusType.Success -> successIconColor.orElse(successColor)
+}
+
+internal fun FieldColors.statusContainerColor(type: FieldStatusType): Color = when (type) {
+    FieldStatusType.Error -> errorMutedColor
+    FieldStatusType.Warning -> warningMutedColor
+    FieldStatusType.Success -> successMutedColor
+}
+
+internal fun FieldColors.statusContentColor(type: FieldStatusType): Color = when (type) {
+    FieldStatusType.Error -> onErrorMutedColor.orElse(errorColor)
+    FieldStatusType.Warning -> onWarningMutedColor.orElse(warningColor)
+    FieldStatusType.Success -> onSuccessMutedColor.orElse(successColor)
+}
+
+/**
+ * Border for a bordered field control: disabled, then status, then focus, then rest.
+ * Shared by every input so the status treatment stays identical.
+ */
+internal fun FieldColors.controlBorderColor(
+    enabled: Boolean,
+    status: FieldStatus?,
+    focused: Boolean,
+): Color = when {
+    !enabled -> disabledBorderColor
+    status != null -> statusBorderColor(status.type)
+    focused -> containerBorderColorFocused
+    else -> containerBorderColor
+}
+
+private val FieldStatus.hasMessage: Boolean get() = message.isNotBlank()
+
+/**
+ * The on-field status icon (Astryx `useInputStatusIcon`): rendered at the end of a bordered
+ * control for [FieldStatusVariant.Attached] and [FieldStatusVariant.Tooltip]; the tooltip
+ * variant turns it into a focusable trigger that reveals the message. Nothing for detached.
+ */
+@Composable
+internal fun FieldStatusIcon(
+    status: FieldStatus?,
+    variant: FieldStatusVariant,
+    colors: FieldColors,
+    enabled: Boolean = true,
+) {
+    if (status == null || variant == FieldStatusVariant.Detached) return
+    val tint = if (enabled) colors.statusIconColor(status.type) else colors.disabledTextColor
+    val description = when (status.type) {
+        FieldStatusType.Error -> "Error"
+        FieldStatusType.Warning -> "Warning"
+        FieldStatusType.Success -> "Success"
+    }
+    if (variant == FieldStatusVariant.Tooltip && status.hasMessage) {
+        Tooltip(text = status.message) {
+            Icon(
+                imageVector = colors.statusIcon(status.type),
+                contentDescription = "$description: ${status.message}",
+                size = FieldTokens.StatusIconSize,
+                tint = tint,
+                modifier = Modifier.focusable(),
+            )
+        }
+    } else {
+        Icon(
+            imageVector = colors.statusIcon(status.type),
+            contentDescription = description,
+            size = FieldTokens.StatusIconSize,
+            tint = tint,
+        )
+    }
+}
+
+/**
+ * Places a bordered [control] and its status message per [variant]: attached tucks the tinted
+ * box [FieldTokens.StatusOverlap] under the control (drawn behind it); detached puts a separate
+ * box [FieldTokens.StatusDetachedGap] below; tooltip (or a blank message) adds nothing below.
+ */
+@Composable
+internal fun FieldControlWithStatus(
+    status: FieldStatus?,
+    variant: FieldStatusVariant,
+    colors: FieldColors,
+    isDisabled: Boolean = false,
+    modifier: Modifier = Modifier,
+    control: @Composable () -> Unit,
+) {
+    if (status == null || !status.hasMessage || variant == FieldStatusVariant.Tooltip) {
+        Box(modifier) { control() }
+        return
+    }
+    if (variant == FieldStatusVariant.Detached) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(FieldTokens.StatusDetachedGap)) {
+            control()
+            FieldStatusMessage(status, isDisabled = isDisabled, colors = colors)
+        }
+        return
+    }
+    val overlap = FieldTokens.StatusOverlap
+    Layout(
+        modifier = modifier,
+        content = {
+            Box { control() }
+            FieldStatusMessage(
+                status = status,
+                isDisabled = isDisabled,
+                colors = colors,
+                variant = FieldStatusVariant.Attached,
+            )
+        },
+    ) { measurables, constraints ->
+        val overlapPx = overlap.roundToPx()
+        val controlPlaceable = measurables[0].measure(constraints)
+        val boxPlaceable = measurables[1].measure(
+            Constraints.fixedWidth(controlPlaceable.width),
+        )
+        val height = controlPlaceable.height + boxPlaceable.height - overlapPx
+        layout(controlPlaceable.width, height) {
+            // Placement order is draw order: the box goes first so the control paints over the
+            // overlapping strip, leaving only the tinted corners and message visible.
+            boxPlaceable.place(0, controlPlaceable.height - overlapPx)
+            controlPlaceable.place(0, 0)
+        }
+    }
+}
+
 /** Field label text with optional `Required` / `Optional` hint. */
 @Composable
 public fun FieldLabel(
@@ -181,23 +376,57 @@ public fun FieldStatusMessage(
     modifier: Modifier = Modifier,
     isDisabled: Boolean = false,
     colors: FieldColors = FieldDefaults.colors(),
+    variant: FieldStatusVariant = FieldStatusVariant.Detached,
 ) {
-    val color = if (isDisabled) colors.disabledLabelColor else colors.statusColor(status.type)
-    Row(
-        modifier = modifier.semantics { contentDescription = status.message },
-        horizontalArrangement = Arrangement.spacedBy(FieldTokens.StatusGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = colors.statusIcon(status.type),
-            contentDescription = null,
-            size = FieldTokens.IconSize,
-            tint = color,
-        )
+    val contentColor = if (isDisabled) colors.disabledLabelColor else colors.statusContentColor(status.type)
+    val baseShape = FieldTokens.StatusShape.value
+    val style = FieldTokens.StatusStyle.value
+    if (variant == FieldStatusVariant.Attached) {
+        // Only the bottom corners round: the top strip sits under the control.
+        val shape = (baseShape as? CornerBasedShape)
+            ?.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize)
+            ?: baseShape
         Text(
             text = status.message,
-            style = FieldTokens.SupportingStyle.value,
-            color = color,
+            style = style,
+            color = contentColor,
+            modifier = modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = status.message }
+                .background(colors.statusContainerColor(status.type), shape)
+                .padding(
+                    start = FieldTokens.StatusPaddingInline,
+                    end = FieldTokens.StatusPaddingInline,
+                    top = FieldTokens.StatusOverlap + FieldTokens.StatusPaddingBlock,
+                    bottom = FieldTokens.StatusPaddingBlock,
+                ),
+        )
+        return
+    }
+    // Detached (also Tooltip given directly, which Astryx draws as a plain box).
+    Row(
+        modifier = modifier
+            .semantics { contentDescription = status.message }
+            .background(colors.statusContainerColor(status.type), baseShape)
+            .padding(horizontal = FieldTokens.StatusPaddingInline, vertical = FieldTokens.StatusPaddingBlock),
+        horizontalArrangement = Arrangement.spacedBy(FieldTokens.StatusGap),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            modifier = Modifier.height(with(LocalDensity.current) { style.lineHeight.toDp() }),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = colors.statusIcon(status.type),
+                contentDescription = null,
+                size = FieldTokens.StatusMessageIconSize,
+                tint = contentColor,
+            )
+        }
+        Text(
+            text = status.message,
+            style = style,
+            color = contentColor,
         )
     }
 }
@@ -218,6 +447,7 @@ public fun Field(
     isOptional: Boolean = false,
     isDisabled: Boolean = false,
     colors: FieldColors = FieldDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -240,10 +470,13 @@ public fun Field(
                 color = colors.descriptionColor,
             )
         }
-        content()
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = isDisabled, colors = colors)
-        }
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = colors,
+            isDisabled = isDisabled,
+            control = content,
+        )
     }
 }
 
@@ -261,11 +494,7 @@ public fun InputGroup(
     content: @Composable RowScope.() -> Unit,
 ) {
     val shape = FieldTokens.ContainerShape.value
-    val borderColor = when {
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
-        enabled -> colors.containerBorderColor
-        else -> colors.disabledBorderColor
-    }
+    val borderColor = colors.controlBorderColor(enabled = enabled, status = status, focused = false)
     val bg = if (enabled) colors.containerColor else colors.disabledContainerColor
     CompositionLocalProvider(
         LocalInInputGroup provides true,

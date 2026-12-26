@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -44,6 +45,7 @@ public fun TextArea(
     isLabelHidden: Boolean = false,
     rows: Int = 3,
     colors: FieldColors = FieldDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     val scheme = C5Theme.colorScheme
     val sizes = C5Theme.sizes
@@ -60,12 +62,7 @@ public fun TextArea(
             shape = shape,
         )
     }
-    val borderColor = when {
-        !enabled -> colors.disabledBorderColor
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
-        focused -> colors.containerBorderColorFocused
-        else -> colors.containerBorderColor
-    }
+    val borderColor = colors.controlBorderColor(enabled, status, focused)
     val textColor = if (enabled) colors.textColor else colors.disabledTextColor
     val textStyle = FieldTokens.InputStyle.value.copy(color = textColor)
     val minHeight = FieldTokens.TextAreaMinHeight
@@ -92,6 +89,12 @@ public fun TextArea(
                 color = colors.descriptionColor,
             )
         }
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = colors,
+            isDisabled = !enabled,
+        ) {
         BasicTextField(
             state = state,
             modifier = Modifier
@@ -113,28 +116,33 @@ public fun TextArea(
             interactionSource = interactionSource,
             cursorBrush = SolidColor(scheme.accent),
             decorator = TextFieldDecorator { innerTextField ->
-                Box(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
                             horizontal = FieldTokens.TextAreaPaddingHorizontal,
                             vertical = FieldTokens.TextAreaPaddingVertical,
                         ),
-                    contentAlignment = Alignment.TopStart,
+                    horizontalArrangement = Arrangement.spacedBy(FieldTokens.Gap),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    if (state.text.isEmpty() && placeholder != null) {
-                        Text(
-                            text = placeholder,
-                            style = FieldTokens.InputStyle.value,
-                            color = colors.placeholderColor,
-                        )
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.TopStart,
+                    ) {
+                        if (state.text.isEmpty() && placeholder != null) {
+                            Text(
+                                text = placeholder,
+                                style = FieldTokens.InputStyle.value,
+                                color = colors.placeholderColor,
+                            )
+                        }
+                        innerTextField()
                     }
-                    innerTextField()
+                    FieldStatusIcon(status, statusVariant, colors, enabled)
                 }
             },
         )
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = !enabled, colors = colors)
         }
     }
 }

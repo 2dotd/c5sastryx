@@ -122,6 +122,7 @@ public fun DateInput(
     max: String? = null,
     format: DateInputFormat = DateInputDefaults.format,
     colors: FieldColors = DateInputDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     val scheme = C5Theme.colorScheme
     val sizes = C5Theme.sizes
@@ -162,7 +163,7 @@ public fun DateInput(
 
     val borderColor = when {
         !enabled -> colors.disabledBorderColor
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
+        status != null -> colors.statusBorderColor(status.type)
         focused -> colors.containerBorderColorFocused
         expanded -> colors.containerBorderColorFocused
         else -> colors.containerBorderColor
@@ -207,6 +208,12 @@ public fun DateInput(
                 color = colors.descriptionColor,
             )
         }
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = colors,
+            isDisabled = !enabled,
+        ) {
         Popover(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -266,6 +273,7 @@ public fun DateInput(
                                     },
                                 )
                             }
+                            FieldStatusIcon(status, statusVariant, colors, enabled)
                             DateInputIconButton(
                                 icon = C5Icons.Calendar,
                                 label = "Open calendar",
@@ -300,8 +308,6 @@ public fun DateInput(
                 maxDate = maxDate,
             )
         }
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = !enabled, colors = colors)
         }
     }
 }

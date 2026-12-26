@@ -59,6 +59,7 @@ public fun Typeahead(
     isLabelHidden: Boolean = false,
     colors: FieldColors = TypeaheadDefaults.colors(),
     optionColors: SelectorColors = TypeaheadDefaults.optionColors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     var dismissed by remember { mutableStateOf(false) }
     val filtered = if (value.isBlank()) {
@@ -93,6 +94,7 @@ public fun Typeahead(
                 isOptional = isOptional,
                 isLabelHidden = isLabelHidden,
                 colors = colors,
+                statusVariant = statusVariant,
             )
         },
     ) {

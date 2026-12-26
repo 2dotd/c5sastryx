@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.dp
 internal object SelectorTokens {
     val TriggerBackground = ColorSchemeKeyTokens.BackgroundSurface
     val TriggerBorder = ColorSchemeKeyTokens.BorderControl
-    val TriggerBorderError = ColorSchemeKeyTokens.Error
+    val TriggerBorderError = ColorSchemeKeyTokens.BorderError
     val TriggerDisabledBackground = ColorSchemeKeyTokens.BackgroundMuted
     val TriggerDisabledBorder = ColorSchemeKeyTokens.Border
     val TriggerText = ColorSchemeKeyTokens.TextPrimary

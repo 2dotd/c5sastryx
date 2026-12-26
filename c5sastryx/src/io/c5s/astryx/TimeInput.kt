@@ -129,6 +129,7 @@ public fun TimeInput(
     increment: Int = TimeInputDefaults.increment,
     isLoading: Boolean = false,
     colors: FieldColors = TimeInputDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     val scheme = C5Theme.colorScheme
     val sizes = C5Theme.sizes
@@ -190,7 +191,7 @@ public fun TimeInput(
 
     val borderColor = when {
         !enabled -> colors.disabledBorderColor
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
+        status != null -> colors.statusBorderColor(status.type)
         focused -> colors.containerBorderColorFocused
         else -> colors.containerBorderColor
     }
@@ -234,6 +235,12 @@ public fun TimeInput(
                 color = colors.descriptionColor,
             )
         }
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = colors,
+            isDisabled = !enabled,
+        ) {
         BasicTextField(
             state = inputState,
             modifier = Modifier
@@ -306,6 +313,7 @@ public fun TimeInput(
                             },
                         )
                     }
+                    FieldStatusIcon(status, statusVariant, colors, enabled)
                     if (isLoading) {
                         Spinner(size = SpinnerSize.Sm, label = "Loading")
                     } else {
@@ -319,8 +327,6 @@ public fun TimeInput(
                 }
             },
         )
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = !enabled, colors = colors)
         }
     }
 }

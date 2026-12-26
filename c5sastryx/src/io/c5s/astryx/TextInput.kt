@@ -57,6 +57,7 @@ public fun TextInput(
     trailingContent: (@Composable () -> Unit)? = null,
     onSubmit: (() -> Unit)? = null,
     colors: FieldColors = FieldDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     TextInputCore(
         label = label,
@@ -77,6 +78,7 @@ public fun TextInput(
         onSubmit = onSubmit,
         colors = colors,
         inputTransformation = null,
+        statusVariant = statusVariant,
     )
 }
 
@@ -100,6 +102,7 @@ internal fun TextInputCore(
     onSubmit: (() -> Unit)? = null,
     colors: FieldColors = FieldDefaults.colors(),
     inputTransformation: InputTransformation? = null,
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     val inGroup = LocalInInputGroup.current
     val groupSize = LocalInputGroupSize.current
@@ -120,12 +123,7 @@ internal fun TextInputCore(
             shape = shape,
         )
     }
-    val borderColor = when {
-        !effectiveEnabled -> colors.disabledBorderColor
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
-        focused -> colors.containerBorderColorFocused
-        else -> colors.containerBorderColor
-    }
+    val borderColor = colors.controlBorderColor(effectiveEnabled, status, focused)
     val textColor = if (effectiveEnabled) colors.textColor else colors.disabledTextColor
     val textStyle = FieldTokens.InputStyle.value.copy(color = textColor)
     val horizontalPadding = if (effectiveSize == ButtonSize.Sm) {
@@ -172,6 +170,12 @@ internal fun TextInputCore(
                 color = colors.descriptionColor,
             )
         }
+        FieldControlWithStatus(
+            status = if (inGroup) null else status,
+            variant = statusVariant,
+            colors = colors,
+            isDisabled = !effectiveEnabled,
+        ) {
         BasicTextField(
             state = state,
             modifier = controlModifier,
@@ -225,11 +229,12 @@ internal fun TextInputCore(
                     if (trailingContent != null) {
                         trailingContent()
                     }
+                    if (!inGroup) {
+                        FieldStatusIcon(status, statusVariant, colors, effectiveEnabled)
+                    }
                 }
             },
         )
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = !effectiveEnabled, colors = colors)
         }
     }
 }

@@ -40,6 +40,7 @@ public fun NumberInput(
     step: Float = 1f,
     showStepper: Boolean = true,
     colors: FieldColors = FieldDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     fun adjust(delta: Float) {
         val current = value.toFloatOrNull() ?: 0f
@@ -84,6 +85,7 @@ public fun NumberInput(
             null
         },
         colors = colors,
+        statusVariant = statusVariant,
         inputTransformation = NumericInputTransformation,
     )
 }

@@ -177,6 +177,7 @@ public fun Selector(
     isLabelHidden: Boolean = false,
     searchable: Boolean = false,
     colors: SelectorColors = SelectorDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     SelectorDropdown(
         label = label,
@@ -196,6 +197,7 @@ public fun Selector(
         isOptional = isOptional,
         isLabelHidden = isLabelHidden,
         colors = colors,
+        statusVariant = statusVariant,
     )
 }
 
@@ -220,6 +222,7 @@ public fun MultiSelector(
     isLabelHidden: Boolean = false,
     searchable: Boolean = true,
     colors: SelectorColors = SelectorDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     SelectorDropdown(
         label = label,
@@ -243,6 +246,7 @@ public fun MultiSelector(
         isOptional = isOptional,
         isLabelHidden = isLabelHidden,
         colors = colors,
+        statusVariant = statusVariant,
     )
 }
 
@@ -267,6 +271,7 @@ public fun ComplexSelector(
     isLabelHidden: Boolean = false,
     searchable: Boolean = true,
     colors: SelectorColors = SelectorDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     SelectorDropdown(
         label = label,
@@ -290,6 +295,7 @@ public fun ComplexSelector(
         isOptional = isOptional,
         isLabelHidden = isLabelHidden,
         colors = colors,
+        statusVariant = statusVariant,
     )
 }
 
@@ -465,6 +471,7 @@ private fun SelectorDropdown(
     isOptional: Boolean,
     isLabelHidden: Boolean,
     colors: SelectorColors,
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedOption = if (selectedValues.size == 1) {
@@ -502,6 +509,18 @@ private fun SelectorDropdown(
                 color = colors.descriptionColor,
             )
         }
+        val statusColors = FieldDefaults.colors(
+            disabledLabelColor = colors.disabledLabelColor,
+            errorColor = colors.errorColor,
+            warningColor = colors.warningColor,
+            successColor = colors.successColor,
+        )
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = statusColors,
+            isDisabled = !enabled,
+        ) {
         DropdownPopup(
             expanded = expanded && enabled,
             onDismissRequest = { expanded = false },
@@ -514,6 +533,8 @@ private fun SelectorDropdown(
                     enabled = enabled,
                     size = size,
                     status = status,
+                    statusVariant = statusVariant,
+                    statusColors = statusColors,
                     colors = colors,
                     onClick = { expanded = true },
                 )
@@ -533,17 +554,6 @@ private fun SelectorDropdown(
                 },
             )
         }
-        if (status != null) {
-            FieldStatusMessage(
-                status = status,
-                isDisabled = !enabled,
-                colors = FieldDefaults.colors(
-                    disabledLabelColor = colors.disabledLabelColor,
-                    errorColor = colors.errorColor,
-                    warningColor = colors.warningColor,
-                    successColor = colors.successColor,
-                ),
-            )
         }
     }
 }
@@ -558,11 +568,14 @@ private fun SelectorTrigger(
     status: FieldStatus?,
     colors: SelectorColors,
     onClick: () -> Unit,
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
+    statusColors: FieldColors? = null,
 ) {
     val shape = SelectorTokens.TriggerShape.value
     val borderColor = when {
         !enabled -> colors.triggerDisabledBorder
         status?.type == FieldStatusType.Error -> colors.triggerBorderError
+        status != null && statusColors != null -> statusColors.statusBorderColor(status.type)
         else -> colors.triggerBorder
     }
     val textColor = when {
@@ -601,6 +614,9 @@ private fun SelectorTrigger(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (statusColors != null) {
+                FieldStatusIcon(status, statusVariant, statusColors, enabled)
+            }
             Icon(
                 imageVector = C5Icons.ChevronDown,
                 contentDescription = null,
