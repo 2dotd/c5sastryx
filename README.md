@@ -1,64 +1,89 @@
 # c5sastryx
 
-UI kit **Compose Multiplatform** do lai design system **Astryx** (v0.7.35/0.7.36, light + dark)
-bang Kotlin/Compose, voi kien truc giong `androidx.compose.material3` (MaterialTheme, ColorScheme,
-Typography, Shapes, ContentColor, Text, ButtonDefaults...). Kit **chi** phu thuoc
-`compose.runtime/foundation/ui` — khong dung material3.
+A **Compose Multiplatform** UI kit that reimplements the **Astryx** design system (v0.7.35/0.7.36,
+light + dark) in Kotlin. Visual values (colors, sizes, radii, typography, states) follow the Astryx
+designs in Penpot; the code architecture follows `androidx.compose.material3` (`MaterialTheme`,
+`ColorScheme`, `Typography`, `Shapes`, `ContentColor`, `Text`, `XxxDefaults` / `XxxColors`, key tokens).
 
-## Cau truc
+The library depends **only** on `compose.runtime`, `compose.foundation` and `compose.ui` — it does
+**not** use material3.
+
+Targets: `android`, `iosArm64`, `iosSimulatorArm64`, `jvm` (desktop).
+
+## Project layout
 
 ```
 c5sastryx/
 ├── project.yaml              # modules: c5sastryx (kmp/lib), catalog (jvm/app)
-├── kotlin / kotlin.bat       # Kotlin Toolchain wrapper
-├── CONVENTIONS.md            # quy tac bat buoc cho component (doc truoc khi viet!)
-├── STRUCTURE.md              # cau truc kieu Material3 + thu tu phase + ke hoach test
-├── c5sastryx/                # thu vien UI (android, iosArm64, iosSimulatorArm64, jvm)
-│   ├── src/io/c5s/astryx/    # package phang io.c5s.astryx (giong androidx.compose.material3)
+├── kotlin / kotlin.bat       # Kotlin Toolchain wrapper (self-bootstrapping)
+├── STRUCTURE.md              # Material3-style code layout, phase gates, test plan
+├── CONVENTIONS.md            # mandatory rules for writing components
+├── c5sastryx/                # the UI library
+│   ├── src/io/c5s/astryx/    # flat package io.c5s.astryx (like androidx.compose.material3)
 │   │   ├── C5Theme.kt, ColorScheme.kt, Typography.kt, Shapes.kt, Spacing.kt,
 │   │   │   Sizes.kt, Elevation.kt, MotionScheme.kt          # theme + CompositionLocals
 │   │   ├── ContentColor.kt, Text.kt, Surface.kt, Indication.kt, Icon.kt
-│   │   ├── <Component>.kt    # moi ho component 1 file (Xxx + XxxDefaults + XxxColors)
-│   │   ├── icons/C5Icons.kt  # bo icon ImageVector
+│   │   ├── <Component>.kt    # one file per component family (Xxx + XxxDefaults + XxxColors)
+│   │   ├── icons/C5Icons.kt  # built-in ImageVector icon set
 │   │   ├── tokens/           # internal: ColorSchemeKeyTokens, Color{Light,Dark}Tokens,
-│   │   │                     #   TypographyKeyTokens, ShapeKeyTokens, <Component>Tokens...
-│   │   └── internal/         # helper dung chung
-│   └── test/io/c5s/astryx/   # ThemeTokensTest, FoundationTest, IconTest, ...
-└── catalog/                  # ung dung desktop de xem token + component
+│   │   │                     #   TypographyKeyTokens, ShapeKeyTokens, <Component>Tokens, ...
+│   │   └── internal/         # shared helpers
+│   └── test/io/c5s/astryx/   # unit + Compose UI tests (jvm)
+└── catalog/                  # desktop app showing every token and component
     └── src/io/c5s/astryx/catalog/
-        ├── Main.kt, CatalogApp.kt      # nav trai + nut doi light/dark
-        ├── FoundationPage.kt           # swatch mau, type scale, radius, spacing, elevation...
-        └── {Primitives,Inputs,Display,Overlay,Layout}Page.kt  # stub cho 5 nhom component
+        ├── Main.kt, CatalogSection.kt         # left nav + light/dark toggle, section helpers
+        ├── FoundationPage.kt                  # color swatches, type scale, radius, spacing, ...
+        └── {Primitives,Inputs,Display,Overlay,Layout}Page.kt
 ```
 
-## Chay
+## Build, test, run
 
 ```sh
-./kotlin build                       # build all (lan dau tai toolchain, co the lau)
-./kotlin build -m catalog -p jvm     # chi catalog + thu vien, rieng jvm
-./kotlin run -m catalog              # mo catalog desktop
+./kotlin build                 # build every module and target (first run downloads the toolchain)
+./kotlin build -p jvm          # jvm only (fastest)
+./kotlin test -p jvm           # run the test suite
+./kotlin run -m catalog        # open the desktop catalog
 ```
 
-## Tich hop vao project Kotlin Multiplatform
+## Components
 
-`c5sastryx` la module `kmp/lib` cua **Kotlin Toolchain** (`./kotlin`), target: `android`, `iosArm64`,
-`iosSimulatorArm64`, `jvm`. Thu vien chi phu thuoc `compose.runtime`, `compose.foundation`, `compose.ui`
-(khong co material3), nen project dung no phai bat Compose Multiplatform.
+| Group | Components |
+|---|---|
+| Foundation | `C5Theme`, `ColorScheme`, `Typography`, `Shapes`, `Spacing`, `Sizes`, `Elevation`, `MotionScheme`, `Text`, `Surface`, `Icon`, `C5Icons`, `LocalContentColor`, `ProvideTextStyle` |
+| Primitives | `Heading`, `Link`, `Code`, `Kbd`, `Blockquote`, `Divider`, `Badge`, `Token`, `StatusDot`, `Avatar` (+ `AvatarGroup`, `AvatarStatusDot`), `Spinner`, `Skeleton`, `ProgressBar`, `AspectRatio`, `Thumbnail`, `Timestamp`, `InfoTip`, `ScrollableArea`, `VisuallyHidden` |
+| Inputs | `Button` (+ `IconButton`, `ButtonGroup`, `ToggleButton`, `ToggleButtonGroup`), `SegmentedControl`, `Checkbox`, `Radio`, `Switch`, `Slider`, `Field` (+ `FieldLabel`, `FieldStatus`, `InputGroup`, `FormLayout`), `TextInput`, `TextArea`, `NumberInput`, `Stepper`, `FileInput`, `ListInput`, `SelectableCardGroup` |
+| Display | `Card` (+ `ClickableCard`, `SelectableCard`), `Item`, `List` (+ `ListItem`), `MetadataList` (+ `MetadataListItem`), `Table` (+ header/body/footer/row/cell parts) |
+| Overlay | `Overlay`, `Popover`, `Tooltip`, `HoverCard`, `Dialog`, `Drawer`, `BottomSheet`, `DropdownMenu`, `ContextMenu`, `MoreMenu`, `CommandPalette`, `Calendar`, `Lightbox` |
+| Layout | `Layout`, `AppShell`, `Navigation` (`SideNav`, `TopNav` and their items), `Breadcrumbs`, `Tabs` |
 
-> Hien **chua publish len Maven**. Cach duoc ho tro va da kiem thu la dung thu vien nhu **module
-> source** trong project Kotlin Toolchain (cach 1). Project Gradle xem cach 2.
+In progress: `Selector` family, `Typeahead`, `Tokenizer`, `PowerSearch`, `DateInput`, `TimeInput`,
+`TreeList`, `OverflowList`, `Pagination`, `EmptyState`, `Banner`, `Toast`, `Timer`,
+`Collapsible`, `Carousel`, `Markdown`, `CodeBlock`, `CodeDiff`, `Citation`, `Outline`, `CommentPin`,
+`Toolbar`, `Chat`.
 
-### Cach 1 — Project Kotlin Toolchain (khuyen dung, da kiem thu)
+## Using c5sastryx in a Kotlin Multiplatform project
 
-**Buoc 1. Dua source vao project** (git submodule de de cap nhat):
+Your project must have Compose Multiplatform enabled, and its platforms must be a subset of the ones
+c5sastryx supports (android, iosArm64, iosSimulatorArm64, jvm). To support another target (wasm, js,
+iosX64, ...) add it to `c5sastryx/module.yaml` first.
+
+> The library is **not published to Maven yet**. The supported and tested way is to consume it as a
+> **source module** in a Kotlin Toolchain project (option 1). For Gradle projects see option 2.
+
+### Option 1 — Kotlin Toolchain project (recommended, tested)
+
+Tested by building a `jvm/app` module that depends directly on `//vendor/c5sastryx/c5sastryx` with the
+usage example below.
+
+**Step 1. Add the sources** (a git submodule makes updates easy):
 
 ```sh
 git submodule add https://github.com/2dotd/c5sastryx.git vendor/c5sastryx
-# cap nhat ve sau:
+# later, to update:
 git submodule update --remote vendor/c5sastryx
 ```
 
-**Buoc 2. Khai bao module trong `project.yaml`** cua project:
+**Step 2. Register the module** in your project's `project.yaml`:
 
 ```yaml
 modules:
@@ -66,10 +91,10 @@ modules:
   - androidApp
   - desktopApp
   - iosApp
-  - vendor/c5sastryx/c5sastryx     # thu vien UI
+  - vendor/c5sastryx/c5sastryx     # the UI library
 ```
 
-**Buoc 3. Them dependency** vao module dung UI (thuong la `shared/module.yaml`, la `kmp/lib`):
+**Step 3. Add the dependency** to the module that contains your UI (usually `shared/module.yaml`):
 
 ```yaml
 product:
@@ -77,7 +102,7 @@ product:
   platforms: [android, iosArm64, iosSimulatorArm64, jvm]
 
 dependencies:
-  - //vendor/c5sastryx/c5sastryx   # duong dan tinh tu goc project
+  - //vendor/c5sastryx/c5sastryx   # path relative to the project root
   - $compose.runtime
   - $compose.foundation
   - $compose.ui
@@ -87,21 +112,18 @@ settings:
     enabled: true
 ```
 
-Module app tung nen tang (`androidApp`, `desktopApp`, `iosApp`) chi can phu thuoc `//shared` nhu binh
-thuong; `c5sastryx` di theo qua `shared`. Neu app dung truc tiep component thi them
-`- //vendor/c5sastryx/c5sastryx` vao app do. Desktop can them `$compose.desktop.currentOs`.
+Platform app modules (`androidApp`, `desktopApp`, `iosApp`) keep depending on `//shared` as usual;
+c5sastryx comes along through `shared`. If an app module uses components directly, add
+`- //vendor/c5sastryx/c5sastryx` to it as well. Desktop apps also need `$compose.desktop.currentOs`.
 
-> Platform cua module dung phai la tap con cua platform `c5sastryx` ho tro
-> (android, iosArm64, iosSimulatorArm64, jvm). Can them target khac (wasm, js, iosX64...) thi phai
-> them vao `c5sastryx/module.yaml` truoc.
+**Step 4. Build:** `./kotlin build` (or `./kotlin build -p jvm` for a quick check).
 
-**Buoc 4. Build:** `./kotlin build` (hoac `./kotlin build -p jvm` cho nhanh).
+### Option 2 — Gradle project (Kotlin Multiplatform plugin)
 
-### Cach 2 — Project Gradle (KMP plugin)
+Gradle cannot read Kotlin Toolchain `module.yaml` files directly. Two choices:
 
-Gradle khong doc truc tiep `module.yaml` cua Kotlin Toolchain. Hai lua chon:
-
-1. **Publish len Maven repository (khuyen dung cho Gradle).** Them vao `c5sastryx/module.yaml`:
+1. **Publish to a Maven repository** (recommended for Gradle). Add publishing settings to
+   `c5sastryx/module.yaml`, for example:
    ```yaml
    settings:
      publishing:
@@ -115,26 +137,36 @@ Gradle khong doc truc tiep `module.yaml` cua Kotlin Toolchain. Hai lua chon:
        url: https://maven.pkg.github.com/2dotd/c5sastryx
        publish: true
        credentials:
-         file: ../local.properties          # khong commit file nay
+         file: ../local.properties          # never commit this file
          usernameKey: gpr.user
          passwordKey: gpr.key
    ```
-   roi chay `./kotlin publish github -m c5sastryx`. Phia Gradle:
+   then run `./kotlin publish github -m c5sastryx`. On the Gradle side:
    ```kotlin
    // settings.gradle.kts
-   dependencyResolutionManagement { repositories { maven("https://maven.pkg.github.com/2dotd/c5sastryx") { credentials { /* gpr.user / gpr.key */ } } } }
+   dependencyResolutionManagement {
+       repositories {
+           maven("https://maven.pkg.github.com/2dotd/c5sastryx") { credentials { /* gpr.user / gpr.key */ } }
+       }
+   }
    // shared/build.gradle.kts
-   kotlin { sourceSets { commonMain.dependencies { implementation("io.github.2dotd:c5sastryx:0.1.0") } } }
+   kotlin {
+       sourceSets {
+           commonMain.dependencies { implementation("io.github.2dotd:c5sastryx:0.1.0") }
+       }
+   }
    ```
-   > Chua cau hinh trong repo. Kotlin Toolchain **khong** publish duoc vao duong dan `file://`, nen
-   > can mot repository HTTP (GitHub Packages, Nexus...).
-2. **Copy source**: chep `c5sastryx/src/io/c5s/astryx/**` vao `commonMain` cua module Gradle
-   (can Compose Multiplatform plugin + `compose.runtime/foundation/ui`). Don gian nhung phai tu
-   dong bo khi thu vien cap nhat.
+   > Not configured in this repo yet and **untested** — the `credentials` block is an example; check
+   > `./kotlin publish --help`. The Kotlin Toolchain cannot publish to a `file://` path, so an HTTP
+   > repository (GitHub Packages, Nexus, ...) is required.
+2. **Copy the sources**: copy `c5sastryx/src/io/c5s/astryx/**` into your Gradle module's `commonMain`
+   (requires the Compose Multiplatform plugin and `compose.runtime/foundation/ui`). Simple, but you
+   have to sync updates by hand.
 
-### Su dung trong code
+### Usage
 
-Boc UI bang `C5Theme` (tuong duong `MaterialTheme`). Moi component doc mau/kich thuoc tu theme.
+Wrap your UI in `C5Theme` (the equivalent of `MaterialTheme`). Every component reads its colors and
+sizes from the theme.
 
 ```kotlin
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -142,7 +174,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
-import io.c5s.astryx.*                     // C5Theme, Text, Button, Card, Badge, Heading, Icon...
+import io.c5s.astryx.*                     // C5Theme, Text, Button, Card, Badge, Heading, Icon, ...
 import io.c5s.astryx.icons.C5Icons
 
 @Composable
@@ -159,17 +191,17 @@ fun OrderCard(onPay: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing3)) {
             Row(horizontalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing2)) {
                 Icon(C5Icons.Info, contentDescription = null)
-                Heading("Don hang #1024", level = 3)
-                Badge("Cho thanh toan", variant = BadgeVariant.Warning)
+                Heading("Order #1024", level = 3)
+                Badge("Awaiting payment", variant = BadgeVariant.Warning)
             }
-            Text("Tong: 1.250.000d", color = C5Theme.colorScheme.textSecondary)
-            Button(label = "Thanh toan", onClick = onPay, variant = ButtonVariant.Primary)
+            Text("Total: $125.00", color = C5Theme.colorScheme.textSecondary)
+            Button(label = "Pay now", onClick = onPay, variant = ButtonVariant.Primary)
         }
     }
 }
 ```
 
-Diem vao tung nen tang (giong moi app Compose Multiplatform):
+Platform entry points (same as any Compose Multiplatform app):
 
 ```kotlin
 // Android — androidApp: MainActivity
@@ -182,29 +214,37 @@ fun main() = application { Window(onCloseRequest = ::exitApplication) { AppTheme
 fun MainViewController() = ComposeUIViewController { AppTheme { App() } }
 ```
 
-### Tuy bien theme
+### Customizing the theme
 
 ```kotlin
 C5Theme(
-    colorScheme = lightColorScheme().copy(accent = Color(0xFF7C3AED)),   // doi mau thuong hieu
-    spacing = Spacing(),            // hoac truyen gia tri khac cho app day/thoang hon
+    colorScheme = lightColorScheme().copy(accent = Color(0xFF7C3AED)),   // brand color
+    spacing = Spacing(),            // or pass different values for a denser / roomier app
 ) { App() }
 ```
 
-- Doc token trong code: `C5Theme.colorScheme.*`, `C5Theme.typography.*`, `C5Theme.shapes.*`,
+- Read tokens in code: `C5Theme.colorScheme.*`, `C5Theme.typography.*`, `C5Theme.shapes.*`,
   `C5Theme.spacing.*`, `C5Theme.sizes.*`, `C5Theme.elevation`, `C5Theme.motionScheme`.
-- Tuy bien 1 component: truyen `colors = XxxDefaults.colors(...)` (vd `BadgeDefaults.colors(variant)`).
-- Ten token = camelCase cua token Astryx (`background-surface` → `backgroundSurface`).
+- Customize a single component by passing `colors = XxxDefaults.colors(...)`
+  (e.g. `BadgeDefaults.colors(variant)`).
+- Token names are the camelCase form of the Astryx token names
+  (`background-surface` → `backgroundSurface`).
 
-### Luu y
+### Notes
 
-- Khong them `material3` vao cung module neu khong can — ten `Text`, `Surface`, `Icon`, `Button`
-  trung voi material3; neu dung ca hai, import tuong minh `io.c5s.astryx.Button`.
-- Xem toan bo component va variant: `./kotlin run -m catalog` (app desktop trong repo).
+- Avoid adding `material3` to the same module unless you need it: `Text`, `Surface`, `Icon` and
+  `Button` share names with material3. If you use both, import explicitly (`io.c5s.astryx.Button`).
+- Browse every component, variant and state with `./kotlin run -m catalog`.
 
-## Them component
+## Contributing a component
 
-Doc `STRUCTURE.md` va `CONVENTIONS.md` truoc. Moi ho component la **1 file phang** trong package
-`io.c5s.astryx` (`Button.kt` gom `Button` + `ButtonDefaults` + `ButtonColors`), token rieng o
-`tokens/<Component>Tokens.kt` (internal), test o `c5sastryx/test/io/c5s/astryx/`, demo trong
-`catalog/src/io/c5s/astryx/catalog/<Group>Page.kt`. Gia tri giao dien lay theo thiet ke Penpot.
+Read `STRUCTURE.md` and `CONVENTIONS.md` first.
+
+- Each component family is **one flat file** in package `io.c5s.astryx`
+  (`Button.kt` holds `Button` + `ButtonDefaults` + `ButtonColors`).
+- Component-specific tokens live in `tokens/<Component>Tokens.kt` (internal) and reference
+  `ColorSchemeKeyTokens` / `ShapeKeyTokens` / `TypographyKeyTokens` — no raw hex or dp in components.
+- Visual values come from the Astryx designs in Penpot; material3 is only the structural template.
+- Add tests under `c5sastryx/test/io/c5s/astryx/` and a demo in
+  `catalog/src/io/c5s/astryx/catalog/<Group>Page.kt`.
+- `./kotlin build -p jvm` and `./kotlin test -p jvm` must pass before you push.
