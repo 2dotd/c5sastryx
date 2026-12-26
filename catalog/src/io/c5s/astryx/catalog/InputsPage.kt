@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import io.c5s.astryx.Button
 import io.c5s.astryx.ButtonGroup
 import io.c5s.astryx.ButtonOrientation
@@ -19,7 +20,16 @@ import io.c5s.astryx.CheckboxList
 import io.c5s.astryx.CheckboxListItem
 import io.c5s.astryx.CheckboxValue
 import io.c5s.astryx.ChoiceSize
+import io.c5s.astryx.Field
+import io.c5s.astryx.FieldStatus
+import io.c5s.astryx.FieldStatusType
+import io.c5s.astryx.FormLayout
 import io.c5s.astryx.IconButton
+import io.c5s.astryx.InputGroup
+import io.c5s.astryx.InputGroupText
+import io.c5s.astryx.NumberInput
+import io.c5s.astryx.TextArea
+import io.c5s.astryx.TextInput
 import io.c5s.astryx.RadioList
 import io.c5s.astryx.RadioListItem
 import io.c5s.astryx.SegmentedControl
@@ -288,6 +298,126 @@ public fun InputsPage() {
                             onValueChange = {},
                             enabled = false,
                         )
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Field") {
+            CatalogSection(title = "TextInput") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "TextInput · sizes & states") {
+                        var name by remember { mutableStateOf("") }
+                        var email by remember { mutableStateOf("not-an-email") }
+                        TextInput(
+                            label = "Full name",
+                            value = name,
+                            onValueChange = { name = it },
+                            placeholder = "Ada Lovelace",
+                            description = "Shown on your profile",
+                            isRequired = true,
+                        )
+                        TextInput(
+                            label = "Email",
+                            value = email,
+                            onValueChange = { email = it },
+                            status = FieldStatus("Enter a valid email address", FieldStatusType.Error),
+                            leadingIcon = C5Icons.Search,
+                            size = ButtonSize.Sm,
+                        )
+                        TextInput(
+                            label = "Company",
+                            value = "C5S",
+                            onValueChange = {},
+                            size = ButtonSize.Lg,
+                        )
+                        TextInput(
+                            label = "Disabled",
+                            value = "Locked",
+                            onValueChange = {},
+                            enabled = false,
+                            isOptional = true,
+                        )
+                    }
+                    ComponentCard(annotation = "TextInput · success status") {
+                        var handle by remember { mutableStateOf("ada") }
+                        TextInput(
+                            label = "Username",
+                            value = handle,
+                            onValueChange = { handle = it },
+                            status = FieldStatus("Available", FieldStatusType.Success),
+                        )
+                        TextInput(
+                            label = "Website",
+                            value = "",
+                            onValueChange = {},
+                            placeholder = "https://example.com",
+                            isReadOnly = true,
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "Field & groups") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "TextArea") {
+                        var notes by remember { mutableStateOf("") }
+                        TextArea(
+                            label = "Notes",
+                            value = notes,
+                            onValueChange = { notes = it },
+                            placeholder = "Add a note…",
+                            description = "Optional internal note",
+                        )
+                    }
+                    ComponentCard(annotation = "NumberInput") {
+                        var seats by remember { mutableStateOf("2") }
+                        NumberInput(
+                            label = "Seats",
+                            value = seats,
+                            onValueChange = { seats = it },
+                            min = 1f,
+                            max = 10f,
+                        )
+                        NumberInput(
+                            label = "Discount",
+                            value = "10",
+                            onValueChange = {},
+                            isOptional = true,
+                        )
+                    }
+                    ComponentCard(annotation = "FormLayout · Field · InputGroup") {
+                        var price by remember { mutableStateOf("") }
+                        FormLayout {
+                            Field(
+                                label = "Price",
+                                description = "Monthly price in USD",
+                                status = FieldStatus("Must be a positive number", FieldStatusType.Warning),
+                                isRequired = true,
+                            ) {
+                                InputGroup {
+                                    InputGroupText("$")
+                                    TextInput(
+                                        label = "Amount",
+                                        value = price,
+                                        onValueChange = { price = it },
+                                        isLabelHidden = true,
+                                        placeholder = "0",
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    InputGroupText("/ mo")
+                                }
+                            }
+                            InputGroup(size = ButtonSize.Sm) {
+                                InputGroupText("https://")
+                                TextInput(
+                                    label = "Website",
+                                    value = "",
+                                    onValueChange = {},
+                                    isLabelHidden = true,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
                     }
                 }
             }

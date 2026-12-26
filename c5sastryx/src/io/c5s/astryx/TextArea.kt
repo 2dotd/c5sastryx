@@ -1,0 +1,134 @@
+package io.c5s.astryx
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.c5s.astryx.tokens.FieldTokens
+
+/**
+ * Multi-line text area with integrated label, description and status. Uses the same element
+ * shape and border treatment as [TextInput] and grows to at least 80dp tall.
+ */
+@Composable
+public fun TextArea(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    description: String? = null,
+    status: FieldStatus? = null,
+    enabled: Boolean = true,
+    isReadOnly: Boolean = false,
+    isRequired: Boolean = false,
+    isOptional: Boolean = false,
+    isLabelHidden: Boolean = false,
+    rows: Int = 3,
+    colors: FieldColors = FieldDefaults.colors(),
+) {
+    val scheme = C5Theme.colorScheme
+    val sizes = C5Theme.sizes
+    val shape = FieldTokens.ContainerShape.value
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val indication = remember(scheme.overlayHover, scheme.overlayPressed, scheme.accent, sizes.focusWidth, sizes.focusOffset, shape) {
+        C5OverlayIndication(
+            hoverColor = scheme.overlayHover,
+            pressedColor = scheme.overlayPressed,
+            focusColor = scheme.accent,
+            focusWidth = sizes.focusWidth,
+            focusOffset = sizes.focusOffset,
+            shape = shape,
+        )
+    }
+    val borderColor = when {
+        !enabled -> colors.disabledBorderColor
+        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
+        focused -> colors.containerBorderColorFocused
+        else -> colors.containerBorderColor
+    }
+    val textColor = if (enabled) colors.textColor else colors.disabledTextColor
+    val textStyle = FieldTokens.InputStyle.value.copy(color = textColor)
+    val minHeight = FieldTokens.TextAreaMinHeight
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(FieldTokens.FieldGap),
+    ) {
+        if (!isLabelHidden) {
+            FieldLabel(
+                text = label,
+                isRequired = isRequired,
+                isOptional = isOptional,
+                isDisabled = !enabled,
+                colors = colors,
+            )
+        }
+        if (description != null) {
+            Text(
+                text = description,
+                style = FieldTokens.SupportingStyle.value,
+                color = colors.descriptionColor,
+            )
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = minHeight)
+                .background(if (enabled) colors.containerColor else colors.disabledContainerColor, shape)
+                .border(FieldTokens.BorderWidth, borderColor, shape)
+                .semantics {
+                    if (isLabelHidden) contentDescription = label
+                },
+            enabled = enabled,
+            readOnly = isReadOnly,
+            textStyle = textStyle,
+            singleLine = false,
+            minLines = rows,
+            interactionSource = interactionSource,
+            cursorBrush = SolidColor(scheme.accent),
+            decorationBox = { innerTextField ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            horizontal = FieldTokens.TextAreaPaddingHorizontal,
+                            vertical = FieldTokens.TextAreaPaddingVertical,
+                        ),
+                    contentAlignment = Alignment.TopStart,
+                ) {
+                    if (value.isEmpty() && placeholder != null) {
+                        Text(
+                            text = placeholder,
+                            style = FieldTokens.InputStyle.value,
+                            color = colors.placeholderColor,
+                        )
+                    }
+                    innerTextField()
+                }
+            },
+        )
+        if (status != null) {
+            FieldStatusMessage(status = status, isDisabled = !enabled, colors = colors)
+        }
+    }
+}
