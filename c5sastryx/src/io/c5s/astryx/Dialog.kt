@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -31,16 +31,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.c5s.astryx.internal.OverlayHeader
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.tokens.DialogTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
 
 /** Visual size of a [Dialog]. */
 public enum class DialogVariant {
-    /** Centered dialog sized to its content, capped by [DialogDefaults.width] and max height. */
+    /** Centered fixed-width dialog ([DialogDefaults.width]), clamped to the viewport and max height. */
     Standard,
 
     /** Edge-to-edge dialog covering the whole viewport. */
@@ -107,7 +110,7 @@ public object DialogDefaults {
  * @param visible when `false` nothing is composed; defaults to `true`.
  * @param variant standard centered dialog or full-viewport dialog.
  * @param purpose which dismissals are allowed.
- * @param width maximum width of a standard dialog.
+ * @param width width of a standard dialog; clamped to the viewport minus a 16dp gutter on each side.
  * @param padding inner padding of the dialog surface.
  * @param colors resolved surface/scrim colors; defaults to [DialogDefaults.colors].
  * @param content dialog body, arranged in a vertical column.
@@ -189,9 +192,12 @@ public fun Dialog(
                     contentAlignment = Alignment.Center,
                 ) {
                     val maxDialogHeight = maxHeight * DialogDefaults.maxHeightFraction
+                    val gutter = DialogTokens.ViewportGutter
+                    val resolvedWidth = minOf(width, (maxWidth - gutter * 2).coerceAtLeast(0.dp))
                     Surface(
                         modifier = Modifier
-                            .widthIn(max = width)
+                            .width(resolvedWidth)
+                            .testTag(OverlayTestTags.DialogSurface)
                             .heightIn(max = maxDialogHeight)
                             .graphicsLayer {
                                 alpha = progress
@@ -265,6 +271,14 @@ public fun DialogHeader(
         dividerColor = scheme.fromToken(DialogTokens.DividerColor),
         dividerHeight = DialogTokens.DividerHeight,
         gap = DialogTokens.HeaderGap,
+        rowOffset = DialogTokens.HeaderRowOffset,
+        titlePaddingBlock = DialogTokens.HeaderTitlePaddingBlock,
+        startPaddingBlock = DialogTokens.HeaderStartPaddingBlock,
+        endOffset = DialogTokens.HeaderEndOffset,
+        closeBleedInline = DialogTokens.HeaderCloseBleedInline,
+        endGap = DialogTokens.HeaderEndGap,
+        closeSize = DialogTokens.HeaderCloseSize,
+        closeIconSize = DialogTokens.HeaderCloseIconSize,
         modifier = modifier,
     )
 }

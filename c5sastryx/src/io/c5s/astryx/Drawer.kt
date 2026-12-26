@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.c5s.astryx.internal.OverlayHeader
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.tokens.DrawerTokens
 
 /** Which logical edge a [Drawer] slides in from. */
@@ -173,6 +175,7 @@ public fun Drawer(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(width)
+                        .testTag(OverlayTestTags.DrawerSurface)
                         .semantics { if (label != null) paneTitle = label }
                         .graphicsLayer {
                             translationX = (1f - progress) * size.width * if (onRight) 1f else -1f
@@ -254,6 +257,14 @@ public fun DrawerHeader(
         dividerColor = scheme.fromToken(DrawerTokens.DividerColor),
         dividerHeight = DrawerTokens.DividerHeight,
         gap = DrawerTokens.HeaderGap,
+        rowOffset = DrawerTokens.HeaderRowOffset,
+        titlePaddingBlock = DrawerTokens.HeaderTitlePaddingBlock,
+        startPaddingBlock = DrawerTokens.HeaderStartPaddingBlock,
+        endOffset = DrawerTokens.HeaderEndOffset,
+        closeBleedInline = DrawerTokens.HeaderCloseBleedInline,
+        endGap = DrawerTokens.HeaderEndGap,
+        closeSize = DrawerTokens.HeaderCloseSize,
+        closeIconSize = DrawerTokens.HeaderCloseIconSize,
         modifier = modifier,
     )
 }

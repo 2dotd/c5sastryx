@@ -32,15 +32,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.tokens.BottomSheetTokens
 import io.c5s.astryx.tokens.RadiusTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
@@ -62,7 +65,7 @@ public object BottomSheetDefaults {
     /** Maximum panel width (640dp); centered on wide viewports. */
     public val width: Dp = BottomSheetTokens.Width
 
-    /** Maximum share of the viewport height the sheet may take (90%). */
+    /** Maximum share of the viewport height the sheet may take (62%, Astryx `capped`). */
     public const val maxHeightFraction: Float = BottomSheetTokens.MaxHeightFraction
 
     /** Sheet shape: container radius on the top corners only, flush with the bottom edge. */
@@ -177,6 +180,7 @@ public fun BottomSheet(
                         .widthIn(max = BottomSheetDefaults.width)
                         .fillMaxWidth()
                         .heightIn(max = maxSheetHeight)
+                        .testTag(OverlayTestTags.SheetSurface)
                         .semantics { paneTitle = "Bottom sheet" }
                         .graphicsLayer { translationY = (1f - progress) * size.height }
                         .then(
@@ -192,12 +196,38 @@ public fun BottomSheet(
                     contentColor = colors.contentColor,
                     border = BorderStroke(sizes.borderWidth, colors.borderColor),
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(
+                                    start = padding,
+                                    end = padding,
+                                    top = if (hasHandle) {
+                                        maxOf(padding, BottomSheetTokens.HandleAreaHeight)
+                                    } else {
+                                        padding
+                                    },
+                                    bottom = padding,
+                                ),
+                            content = content,
+                        )
                         if (hasHandle) {
                             Box(
                                 modifier = Modifier
+                                    .align(Alignment.TopCenter)
                                     .fillMaxWidth()
-                                    .height(BottomSheetTokens.HandleAreaHeight),
+                                    .height(BottomSheetTokens.HandleAreaHeight)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colorStops = arrayOf(
+                                                0f to colors.containerColor,
+                                                0.6f to colors.containerColor,
+                                                1f to colors.containerColor.copy(alpha = 0f),
+                                            ),
+                                        ),
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Box(
@@ -206,6 +236,7 @@ public fun BottomSheet(
                                             width = BottomSheetDefaults.handleWidth,
                                             height = BottomSheetDefaults.handleHeight,
                                         )
+                                        .testTag(OverlayTestTags.SheetHandle)
                                         .clip(ShapeKeyTokens.Full.value)
                                         .background(
                                             C5Theme.colorScheme.fromToken(BottomSheetTokens.HandleColor),
@@ -213,14 +244,6 @@ public fun BottomSheet(
                                 )
                             }
                         }
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = false)
-                                .verticalScroll(rememberScrollState())
-                                .padding(padding),
-                            content = content,
-                        )
                     }
                 }
             }

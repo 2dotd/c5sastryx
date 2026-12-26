@@ -11,6 +11,15 @@ internal object DialogTokens {
     val Width = 400.dp
     const val MaxHeightFraction = 0.75f
     val HeaderGap = SpacingTokens.spacing3
+    val HeaderRowOffset = -SpacingTokens.spacing2
+    val HeaderTitlePaddingBlock = SpacingTokens.spacing05
+    val HeaderStartPaddingBlock = SpacingTokens.spacing2
+    val HeaderEndOffset = SpacingTokens.spacing2
+    val HeaderCloseBleedInline = SpacingTokens.spacing2
+    val HeaderEndGap = SpacingTokens.spacing2
+    val HeaderCloseSize = SizeTokens.elementMd
+    val HeaderCloseIconSize = 16.dp
+    val ViewportGutter = SpacingTokens.spacing4
     val HeaderTitleStyle = TypographyKeyTokens.Heading2
     val HeaderSubtitleStyle = TypographyKeyTokens.Supporting
     val HeaderTitleColor = ColorSchemeKeyTokens.TextPrimary

@@ -16,11 +16,19 @@ internal object BottomSheetTokens {
     val HandleColor = ColorSchemeKeyTokens.Border
     val HandleAreaHeight = SpacingTokens.spacing6
     val HeaderGap = SpacingTokens.spacing3
+    val HeaderRowOffset = -SpacingTokens.spacing2
+    val HeaderTitlePaddingBlock = SpacingTokens.spacing05
+    val HeaderStartPaddingBlock = SpacingTokens.spacing2
+    val HeaderEndOffset = SpacingTokens.spacing2
+    val HeaderCloseBleedInline = SpacingTokens.spacing2
+    val HeaderEndGap = SpacingTokens.spacing2
+    val HeaderCloseSize = SizeTokens.elementMd
+    val HeaderCloseIconSize = 16.dp
     val HeaderTitleStyle = TypographyKeyTokens.Heading2
     val HeaderSubtitleStyle = TypographyKeyTokens.Supporting
     val HeaderTitleColor = ColorSchemeKeyTokens.TextPrimary
     val HeaderSubtitleColor = ColorSchemeKeyTokens.TextSecondary
     val DividerColor = ColorSchemeKeyTokens.Border
     val DividerHeight = SizeTokens.borderWidth
-    const val MaxHeightFraction = 0.9f
+    const val MaxHeightFraction = 0.62f
 }

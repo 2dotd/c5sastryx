@@ -17,7 +17,7 @@ class BottomSheetTest {
     fun bottomSheetDefaultsUseAstryxTokens() {
         assertEquals(640.dp, BottomSheetDefaults.width)
         assertEquals(16.dp, BottomSheetDefaults.padding)
-        assertEquals(0.9f, BottomSheetDefaults.maxHeightFraction)
+        assertEquals(0.62f, BottomSheetDefaults.maxHeightFraction)
         assertEquals(ElevationLevel.High, BottomSheetDefaults.elevation)
     }
 
