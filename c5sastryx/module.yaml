@@ -6,6 +6,7 @@ dependencies:
   - $compose.runtime
   - $compose.foundation
   - $compose.ui
+  - $compose.components.resources
 
 test-dependencies@jvm:
   - $compose.uiTest
@@ -14,3 +15,6 @@ test-dependencies@jvm:
 settings:
   compose:
     enabled: true
+    resources:
+      packageName: io.c5s.astryx.resources
+      exposedAccessors: true

@@ -25,7 +25,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 @Composable
 public fun C5Theme(
     colorScheme: ColorScheme = LocalColorScheme.current,
-    typography: Typography = LocalTypography.current,
+    typography: Typography? = null,
     shapes: Shapes = LocalShapes.current,
     spacing: Spacing = LocalSpacing.current,
     sizes: Sizes = LocalSizes.current,
@@ -33,6 +33,8 @@ public fun C5Theme(
     motionScheme: MotionScheme = LocalMotionScheme.current,
     content: @Composable () -> Unit,
 ) {
+    val defaultTypography = rememberDefaultTypography()
+    val resolvedTypography = typography ?: LocalTypography.current ?: defaultTypography
     val resolvedElevation = elevation
         ?: if (colorScheme == darkColorScheme()) Elevation.dark() else Elevation.light()
     val indication = C5OverlayIndication(
@@ -45,7 +47,7 @@ public fun C5Theme(
     )
     CompositionLocalProvider(
         LocalColorScheme provides colorScheme,
-        LocalTypography provides typography,
+        LocalTypography provides resolvedTypography,
         LocalShapes provides shapes,
         LocalSpacing provides spacing,
         LocalSizes provides sizes,
@@ -54,7 +56,7 @@ public fun C5Theme(
         LocalIndication provides indication,
         LocalContentColor provides colorScheme.textPrimary,
     ) {
-        ProvideTextStyle(value = typography.body, content = content)
+        ProvideTextStyle(value = resolvedTypography.body, content = content)
     }
 }
 
@@ -70,7 +72,7 @@ public object C5Theme {
 
     /** The current [Typography]. */
     public val typography: Typography
-        @Composable @ReadOnlyComposable get() = LocalTypography.current
+        @Composable @ReadOnlyComposable get() = LocalTypography.current ?: Typography()
 
     /** The current [Shapes]. */
     public val shapes: Shapes

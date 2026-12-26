@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -261,7 +260,7 @@ private fun CodeDiffHeader(
     val borderColor = C5Theme.colorScheme.fromToken(CodeDiffTokens.BorderColor)
     val pathColor = C5Theme.colorScheme.fromToken(CodeDiffTokens.PathColor)
     val pathStyle = C5Theme.typography.fromToken(CodeDiffTokens.PathStyle).copy(
-        fontFamily = FontFamily.Monospace,
+        fontFamily = C5Theme.typography.code.fontFamily,
         fontWeight = FontWeight(CodeDiffTokens.PathWeight),
     )
     val statusColor = when (status) {
@@ -345,7 +344,7 @@ private fun CodeDiffHeader(
         }
         if (addedCount > 0 || removedCount > 0) {
             val addedStyle = C5Theme.typography.fromToken(CodeDiffTokens.StatusStyle).copy(
-                fontFamily = FontFamily.Monospace,
+                fontFamily = C5Theme.typography.code.fontFamily,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(CodeDiffTokens.HeaderGap)) {
                 Text(

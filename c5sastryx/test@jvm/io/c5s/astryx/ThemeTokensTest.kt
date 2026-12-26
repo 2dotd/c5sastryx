@@ -3,6 +3,8 @@ package io.c5s.astryx
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -11,6 +13,12 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.c5s.astryx.resources.Res
+import io.c5s.astryx.resources.inter_bold
+import io.c5s.astryx.resources.inter_medium
+import io.c5s.astryx.resources.inter_regular
+import io.c5s.astryx.resources.inter_semibold
+import io.c5s.astryx.resources.jetbrains_mono_regular
 import io.c5s.astryx.tokens.ColorSchemeKeyTokens
 import io.c5s.astryx.tokens.ElevationTokens
 import io.c5s.astryx.tokens.FocusTokens
@@ -23,7 +31,9 @@ import io.c5s.astryx.tokens.TypeScaleTokens
 import io.c5s.astryx.tokens.TypographyKeyTokens
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import org.jetbrains.compose.resources.Font
 
 /**
  * Phase-1 gate: every theme value must equal the Astryx token docs
@@ -615,6 +625,35 @@ class ThemeTokensTest {
         assertEquals(32.dp, headingBounds.bottom - headingBounds.top)
     }
 
+    @Test
+    fun c5ThemeUsesEmbeddedInterAndJetBrainsMono() = runComposeUiTest {
+        var bodyFamily: FontFamily? = null
+        var codeFamily: FontFamily? = null
+        var labelFamily: FontFamily? = null
+        var expectedInter: FontFamily? = null
+        var expectedMono: FontFamily? = null
+        setContent {
+            val interRegular = Font(Res.font.inter_regular, FontWeight(400))
+            val interMedium = Font(Res.font.inter_medium, FontWeight(500))
+            val interSemiBold = Font(Res.font.inter_semibold, FontWeight(600))
+            val interBold = Font(Res.font.inter_bold, FontWeight(700))
+            val monoRegular = Font(Res.font.jetbrains_mono_regular, FontWeight(400))
+            expectedInter = FontFamily(interRegular, interMedium, interSemiBold, interBold)
+            expectedMono = FontFamily(monoRegular)
+            C5Theme {
+                bodyFamily = C5Theme.typography.body.fontFamily
+                codeFamily = C5Theme.typography.code.fontFamily
+                labelFamily = C5Theme.typography.label.fontFamily
+            }
+        }
+        waitForIdle()
+        assertNotEquals(FontFamily.SansSerif, bodyFamily)
+        assertNotEquals(FontFamily.Monospace, codeFamily)
+        assertEquals(expectedInter, bodyFamily)
+        assertEquals(expectedInter, labelFamily)
+        assertEquals(expectedMono, codeFamily)
+    }
+
     // ── elevation ───────────────────────────────────────────────────────────
 
     @Test
@@ -715,13 +754,22 @@ class ThemeTokensTest {
         )
         keys.forEachIndexed { i, key -> assertEquals(expected[i], t.fromToken(key)) }
         runComposeUiTest {
+            var theme: Typography? = null
             var resolved: List<TextStyle> = emptyList()
             setContent {
                 C5Theme {
+                    theme = C5Theme.typography
                     resolved = keys.map { it.value }
                 }
             }
-            assertEquals(expected, resolved)
+            val themed = theme!!
+            val expectedThemed = listOf(
+                themed.display1, themed.display2, themed.display3,
+                themed.heading1, themed.heading2, themed.heading3, themed.heading4,
+                themed.heading5, themed.heading6, themed.body, themed.large, themed.label,
+                themed.code, themed.supporting,
+            )
+            assertEquals(expectedThemed, resolved)
         }
     }
 

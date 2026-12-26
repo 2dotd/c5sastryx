@@ -207,6 +207,7 @@ private data class MarkdownInlineColors(
     val link: Color,
     val inlineCodeBackground: Color,
     val inlineCodeColor: Color,
+    val inlineCodeFontFamily: FontFamily?,
     val citationLabel: Color,
     val citationLabelBackground: Color,
     val citationNumber: Color,
@@ -374,6 +375,7 @@ private fun MarkdownInlineText(
         link = C5Theme.colorScheme.fromToken(MarkdownTokens.LinkColor),
         inlineCodeBackground = C5Theme.colorScheme.fromToken(MarkdownTokens.InlineCodeBackground),
         inlineCodeColor = C5Theme.colorScheme.fromToken(MarkdownTokens.InlineCodeColor),
+        inlineCodeFontFamily = C5Theme.typography.code.fontFamily,
         citationLabel = C5Theme.colorScheme.fromToken(MarkdownTokens.CitationLabelColor),
         citationLabelBackground = C5Theme.colorScheme.fromToken(MarkdownTokens.CitationLabelBackground),
         citationNumber = C5Theme.colorScheme.fromToken(MarkdownTokens.CitationNumberColor),
@@ -604,7 +606,7 @@ private fun buildInlineAnnotated(
                 is MdInline.Code -> {
                     target.pushStyle(
                         SpanStyle(
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = colors.inlineCodeFontFamily,
                             color = colors.inlineCodeColor,
                             background = colors.inlineCodeBackground,
                         ),
