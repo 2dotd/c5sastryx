@@ -46,7 +46,7 @@ catalog/src/io/c5s/astryx/catalog/            Main.kt, CatalogSection.kt, Founda
 | 3 | Chi tiết: đủ variant/state/size, catalog page, dark mode, polish | cả 4 | build + test PASS → push |
 
 ## Test (Phase 1 bắt buộc)
-Thư mục: `c5sastryx/test/io/c5s/astryx/...` (jvm). Dùng `kotlin.test` + Compose UI test (`runComposeUiTest`).
+Thư mục: `c5sastryx/test@jvm/io/c5s/astryx/...` (JVM-only — directory `test@jvm` là convention của Kotlin Toolchain cho test chỉ chạy trên JVM). KHÔNG đặt test vào `c5sastryx/test/` (commonTest) — test dùng Compose UI test API (`runComposeUiTest`, `onNodeWithText`) chỉ có trên jvm, đặt vào `test/` sẽ break `./kotlin build` full (native test compile). Dùng `kotlin.test` + Compose UI test.
 - w1 `tokens/ThemeTokensTest.kt`: mọi field của lightColorScheme()/darkColorScheme() == giá trị tokens.js (vd accent == 0xFF0064E0, textPrimary == 0xFF0A1317, backgroundBody == 0xFFF1F4F7); `fromToken` map đúng từng `ColorSchemeKeyTokens`; spacing/radius/typeScale đúng dp/sp; `C5Theme {}` cung cấp đúng Local*, `C5Theme.colorScheme` đổi khi truyền darkColorScheme().
 - w3 `FoundationTest.kt`: Text mặc định dùng LocalTextStyle + LocalContentColor; ProvideTextStyle merge style; Surface set LocalContentColor = contentColor, áp shape/color/border; Surface(onClick) click được, disabled thì không; focusRing hiển thị khi focus.
 - w4 `IconTest.kt`: Icon size mặc định, tint = LocalContentColor, contentDescription → semantics; mọi C5Icons khác null và viewport 24×24.

@@ -25,6 +25,7 @@ Flat package `io.c5s.astryx`: C5Theme.kt, ColorScheme.kt, Typography.kt, Shapes.
 Dependency direction: core <- primitives <- inputs <- display <- overlay/layout. Inputs popups use compose `Popup` + Surface via `internal/DropdownPopup.kt` (no dependency on overlay).
 
 ## Rules
+- TESTS GO IN `c5sastryx/test@jvm/io/c5s/astryx/` (JVM-only source dir, Kotlin Toolchain convention). Never create files in `c5sastryx/test/` — that dir is commonTest for ALL targets and Compose UI test APIs are jvm-only, so anything there breaks the full native build. Existing tests were moved `test/` → `test@jvm/`; when committing your family, `git add` the `test@jvm` paths (git shows the old paths as deleted).
 - Only edit your own files. Need something in another agent's file? Message that agent via herdr link.
 - GIT (updated): when YOUR part passes `./kotlin build -p jvm` + `./kotlin test -p jvm`, commit and push it yourself:
   `git add <only your files>` (never `git add -A`/`.`; never add build/, .kotlin/, .mcp.json, secrets) →
