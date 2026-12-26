@@ -8,10 +8,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import io.c5s.astryx.tokens.TypeScaleTokens
 import io.c5s.astryx.tokens.TypographyKeyTokens
 import io.c5s.astryx.tokens.TypographyToken
+import kotlin.math.roundToInt
 
 /**
  * The c5sastryx type system: every Astryx semantic type-scale token as a [TextStyle].
@@ -77,5 +79,9 @@ internal fun textStyle(
     fontFamily = fontFamily,
     fontWeight = FontWeight(entry.weight),
     fontSize = entry.size.sp,
-    lineHeight = (entry.size * entry.leading).toInt().sp,
+    lineHeight = (entry.size * entry.leading).roundToInt().sp,
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None,
+    ),
 )

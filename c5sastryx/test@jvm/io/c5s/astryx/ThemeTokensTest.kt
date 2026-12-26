@@ -3,7 +3,10 @@ package io.c5s.astryx
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -578,11 +581,38 @@ class ThemeTokensTest {
         assertEquals(400, t.body.fontWeight?.weight)
         assertEquals(500, t.label.fontWeight?.weight)
         assertEquals(600, t.large.fontWeight?.weight)
-        // every style resolves a line height above its font size
-        for (style in listOf(t.display1, t.heading1, t.body, t.code, t.supporting)) {
+        assertEquals(32.sp, t.heading1.lineHeight)
+        assertEquals(44.sp, t.display2.lineHeight)
+        assertEquals(20.sp, t.body.lineHeight)
+        val expectedLineHeightStyle = LineHeightStyle(
+            alignment = LineHeightStyle.Alignment.Center,
+            trim = LineHeightStyle.Trim.None,
+        )
+        // every style resolves a rounded line height above its font size with centered half-leading
+        for (style in listOf(
+            t.display1, t.display2, t.display3, t.heading1, t.heading2, t.heading3,
+            t.heading4, t.heading5, t.heading6, t.body, t.large, t.label, t.code, t.supporting,
+        )) {
             assertNotNull(style.lineHeight)
             assert(style.lineHeight == TextUnit.Unspecified || style.lineHeight > style.fontSize)
+            assertEquals(expectedLineHeightStyle, style.lineHeightStyle)
         }
+    }
+
+    @Test
+    fun textLineHeightMatchesTypeScale() = runComposeUiTest {
+        setContent {
+            C5Theme {
+                androidx.compose.foundation.layout.Column {
+                    Text("Hello")
+                    Text("Heading", style = C5Theme.typography.heading1)
+                }
+            }
+        }
+        val bodyBounds = onNodeWithText("Hello").getUnclippedBoundsInRoot()
+        val headingBounds = onNodeWithText("Heading").getUnclippedBoundsInRoot()
+        assertEquals(20.dp, bodyBounds.bottom - bodyBounds.top)
+        assertEquals(32.dp, headingBounds.bottom - headingBounds.top)
     }
 
     // ── elevation ───────────────────────────────────────────────────────────
