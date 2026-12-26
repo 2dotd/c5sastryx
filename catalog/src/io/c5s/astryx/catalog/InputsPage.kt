@@ -21,6 +21,8 @@ import io.c5s.astryx.CheckboxListItem
 import io.c5s.astryx.CheckboxValue
 import io.c5s.astryx.ChoiceSize
 import io.c5s.astryx.ComplexSelector
+import io.c5s.astryx.DateInput
+import io.c5s.astryx.DateInputFormat
 import io.c5s.astryx.Field
 import io.c5s.astryx.FieldStatus
 import io.c5s.astryx.FieldStatusType
@@ -43,6 +45,8 @@ import io.c5s.astryx.SelectableCardGroup
 import io.c5s.astryx.Stepper
 import io.c5s.astryx.TextArea
 import io.c5s.astryx.TextInput
+import io.c5s.astryx.TimeInput
+import io.c5s.astryx.TimeInputHourFormat
 import io.c5s.astryx.RadioList
 import io.c5s.astryx.RadioListItem
 import io.c5s.astryx.SegmentedControl
@@ -711,5 +715,62 @@ public fun InputsPage() {
                 }
             }
         }
+        PageSection(title = "Date & Time") {
+            CatalogSection(title = "DateInput & TimeInput") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "DateInput · sizes, clear, min/max") {
+                        var date by remember { mutableStateOf("2026-12-15") }
+                        DateInput(
+                            label = "Start date",
+                            value = date,
+                            onValueChange = { date = it },
+                            hasClear = true,
+                            min = "2026-12-01",
+                            max = "2027-01-31",
+                        )
+                        DateInput(
+                            label = "Start date small",
+                            value = date,
+                            onValueChange = { date = it },
+                            size = ButtonSize.Sm,
+                            description = "Typing accepts DD/MM/YYYY",
+                        )
+                        DateInput(
+                            label = "End date large",
+                            value = "2026-12-20",
+                            onValueChange = {},
+                            size = ButtonSize.Lg,
+                            format = DateInputFormat.DateWeekday,
+                            status = FieldStatus("End date must follow start date", FieldStatusType.Warning),
+                        )
+                    }
+                    ComponentCard(annotation = "TimeInput · 12h/24h, seconds, clear") {
+                        var time by remember { mutableStateOf("14:30") }
+                        TimeInput(
+                            label = "Start time",
+                            value = time,
+                            onValueChange = { time = it },
+                            hasClear = true,
+                            increment = 15,
+                        )
+                        TimeInput(
+                            label = "12-hour time",
+                            value = time,
+                            onValueChange = { time = it },
+                            hourFormat = TimeInputHourFormat.Hour12,
+                            size = ButtonSize.Sm,
+                        )
+                        TimeInput(
+                            label = "With seconds",
+                            value = "14:30:05",
+                            onValueChange = {},
+                            hasSeconds = true,
+                            status = FieldStatus("Check timezone", FieldStatusType.Warning),
+                        )
+                    }
+                }
+            }
+        }
+
     }
 }
