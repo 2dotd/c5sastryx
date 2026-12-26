@@ -28,7 +28,7 @@ c5sastryx/
 │   │   ├── tokens/           # internal: ColorSchemeKeyTokens, Color{Light,Dark}Tokens,
 │   │   │                     #   TypographyKeyTokens, ShapeKeyTokens, <Component>Tokens, ...
 │   │   └── internal/         # shared helpers
-│   └── test/io/c5s/astryx/   # unit + Compose UI tests (jvm)
+│   └── test@jvm/io/c5s/astryx/  # unit + Compose UI tests (jvm-only source set)
 └── catalog/                  # desktop app showing every token and component
     └── src/io/c5s/astryx/catalog/
         ├── Main.kt, CatalogSection.kt         # left nav + light/dark toggle, section helpers
@@ -245,6 +245,6 @@ Read `STRUCTURE.md` and `CONVENTIONS.md` first.
 - Component-specific tokens live in `tokens/<Component>Tokens.kt` (internal) and reference
   `ColorSchemeKeyTokens` / `ShapeKeyTokens` / `TypographyKeyTokens` — no raw hex or dp in components.
 - Visual values come from the Astryx designs in Penpot; material3 is only the structural template.
-- Add tests under `c5sastryx/test/io/c5s/astryx/` and a demo in
+- Add tests under `c5sastryx/test@jvm/io/c5s/astryx/` (never `test/`: it compiles for iOS too) and a demo in
   `catalog/src/io/c5s/astryx/catalog/<Group>Page.kt`.
-- `./kotlin build -p jvm` and `./kotlin test -p jvm` must pass before you push.
+- `./kotlin test -p jvm` and the full `./kotlin build -m c5sastryx` (android + iOS) must pass before you push.
