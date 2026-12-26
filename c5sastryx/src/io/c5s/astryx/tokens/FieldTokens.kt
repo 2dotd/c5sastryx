@@ -45,7 +45,7 @@ internal object FieldTokens {
     val StepperButtonSize = 20.dp
     val StepperIconSize = 12.dp
 
-    val TextAreaMinHeight = 80.dp
+    val TextAreaMinHeight = 84.dp
     val TextAreaPaddingHorizontal = SpacingTokens.spacing3
     val TextAreaPaddingVertical = SpacingTokens.spacing2
 

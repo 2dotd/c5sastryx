@@ -194,7 +194,6 @@ public fun CheckboxListItem(
         },
         onToggle = onCheckedChange,
         modifier = modifier
-            .fillMaxWidth()
             .defaultMinSize(minHeight = CheckboxTokens.ListItemMinHeight),
         size = ChoiceSize.Md,
         enabled = enabled,
@@ -290,7 +289,6 @@ public fun CheckboxList(
                         )
                     },
                     modifier = Modifier
-                        .fillMaxWidth()
                         .defaultMinSize(minHeight = CheckboxTokens.ListItemMinHeight),
                     size = size,
                     enabled = enabled && item.enabled,
@@ -374,7 +372,6 @@ private fun CheckboxRow(
         )
         if (!isLabelHidden) {
             Column(
-                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(CheckboxTokens.LabelGap),
             ) {
                 Row(

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -196,7 +195,6 @@ public fun RadioListItem(
         selected = selected,
         onClick = onClick,
         modifier = modifier
-            .fillMaxWidth()
             .defaultMinSize(minHeight = RadioTokens.ListItemMinHeight),
         size = size,
         enabled = enabled,
@@ -261,7 +259,6 @@ private fun RadioRow(
             startContent()
         }
         Column(
-            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(RadioTokens.LabelGap),
         ) {
             Text(

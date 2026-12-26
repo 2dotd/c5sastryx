@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,7 +23,7 @@ import io.c5s.astryx.tokens.FieldTokens
 
 /**
  * Multi-line text area with integrated label, description and status. Uses the same element
- * shape and border treatment as [TextInput] and grows to at least 80dp tall.
+ * shape and border treatment as [TextInput] and grows to at least 84dp tall (3 rows by default).
  */
 @Composable
 public fun TextArea(
@@ -109,7 +108,7 @@ public fun TextArea(
             decorationBox = { innerTextField ->
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                         .padding(
                             horizontal = FieldTokens.TextAreaPaddingHorizontal,
                             vertical = FieldTokens.TextAreaPaddingVertical,

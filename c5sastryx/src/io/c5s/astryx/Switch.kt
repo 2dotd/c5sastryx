@@ -127,7 +127,7 @@ public fun Switch(
                 isLabelHidden = isLabelHidden,
                 labelIcon = labelIcon,
                 colors = colors,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,
             )
         }
         SwitchTrack(
@@ -146,7 +146,7 @@ public fun Switch(
                 isLabelHidden = isLabelHidden,
                 labelIcon = labelIcon,
                 colors = colors,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,
             )
         }
     }
