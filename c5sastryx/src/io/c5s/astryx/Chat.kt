@@ -26,8 +26,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,10 +50,15 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +67,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.ChatTokens
 
 /** Spacing density shared by the Chat family (`compact`, `balanced`, `spacious`). */
@@ -641,12 +649,14 @@ public fun ChatComposerInput(
     )
     val caretColor = C5Theme.colorScheme.fromToken(ChatTokens.ComposerCaret)
     val placeholderColor = C5Theme.colorScheme.fromToken(ChatTokens.ComposerPlaceholder)
+    val sync = rememberSyncedTextFieldState(value, onValueChange)
+    val state = sync.state
     Box(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (isDisabled) ChatTokens.InputDisabledOpacity else 1f),
     ) {
-        if (value.isEmpty()) {
+        if (state.text.isEmpty()) {
             Text(
                 text = placeholder,
                 modifier = Modifier.padding(horizontal = ChatTokens.InputPaddingInline),
@@ -657,20 +667,38 @@ public fun ChatComposerInput(
             )
         }
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = ChatTokens.InputMaxHeight / 8)
                 .padding(horizontal = ChatTokens.InputPaddingInline)
-                .semantics { contentDescription = label },
+                .semantics { contentDescription = label }
+                .onPreviewKeyEvent { event ->
+                    val isEnter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (
+                        event.type == KeyEventType.KeyDown &&
+                        isEnter &&
+                        !event.isShiftPressed &&
+                        !isDisabled &&
+                        onSend != null
+                    ) {
+                        onSend()
+                        true
+                    } else {
+                        false
+                    }
+                },
             enabled = !isDisabled,
+            inputTransformation = sync.inputTransformation,
             textStyle = textStyle,
             cursorBrush = SolidColor(caretColor),
-            maxLines = maxRows,
+            lineLimits = TextFieldLineLimits.MultiLine(
+                minHeightInLines = 1,
+                maxHeightInLines = maxRows,
+            ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { onSend?.invoke() }),
-            decorationBox = { innerTextField -> innerTextField() },
+            onKeyboardAction = KeyboardActionHandler { onSend?.invoke() },
+            decorator = TextFieldDecorator { innerTextField -> innerTextField() },
         )
     }
 }

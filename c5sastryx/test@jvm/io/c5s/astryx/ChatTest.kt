@@ -1,12 +1,16 @@
 package io.c5s.astryx
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import io.c5s.astryx.icons.C5Icons
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,6 +171,42 @@ class ChatTest {
             onNodeWithContentDescription("Send message").performClick()
         }
         assertEquals("Second", submitted)
+    }
+
+    @Test
+    fun chatComposerEnterSubmitsAndShiftEnterInsertsNewline() {
+        val message = mutableStateOf("")
+        val submitted = mutableListOf<String>()
+        runComposeUiTest {
+            setContent {
+                C5Theme {
+                    ChatComposer(
+                        value = message.value,
+                        onChange = { message.value = it },
+                        onSubmit = {
+                            submitted += it
+                            message.value = ""
+                        },
+                    )
+                }
+            }
+            val input = onNodeWithContentDescription("Message input")
+            input.performTextInput("Hello")
+            input.performKeyInput { pressKey(Key.Enter) }
+            onNodeWithText("Type a message…").assertExists()
+            assertEquals(listOf("Hello"), submitted)
+
+            input.performTextInput("Line 1")
+            input.performKeyInput {
+                withKeyDown(Key.ShiftLeft) { pressKey(Key.Enter) }
+            }
+            input.performTextInput("Line 2")
+            assertEquals("Line 1\nLine 2", message.value)
+            assertEquals(listOf("Hello"), submitted)
+
+            input.performKeyInput { pressKey(Key.Enter) }
+            assertEquals(listOf("Hello", "Line 1\nLine 2"), submitted)
+        }
     }
 
     @Test
