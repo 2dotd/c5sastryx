@@ -699,7 +699,7 @@ private fun ButtonContainer(
 }
 
 @Composable
-private fun ButtonSpinner(
+internal fun ButtonSpinner(
     size: Dp,
     strokeWidth: Dp,
     color: Color,

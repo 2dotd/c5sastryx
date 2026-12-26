@@ -1,6 +1,7 @@
 package io.c5s.astryx.catalog
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,8 +14,17 @@ import io.c5s.astryx.ButtonOrientation
 import io.c5s.astryx.ButtonSize
 import io.c5s.astryx.ButtonVariant
 import io.c5s.astryx.C5Theme
+import io.c5s.astryx.CheckboxInput
+import io.c5s.astryx.CheckboxList
+import io.c5s.astryx.CheckboxListItem
+import io.c5s.astryx.CheckboxValue
+import io.c5s.astryx.ChoiceSize
 import io.c5s.astryx.IconButton
+import io.c5s.astryx.RadioList
+import io.c5s.astryx.RadioListItem
 import io.c5s.astryx.SegmentedControl
+import io.c5s.astryx.Slider
+import io.c5s.astryx.Switch
 import io.c5s.astryx.Text
 import io.c5s.astryx.ToggleButton
 import io.c5s.astryx.ToggleButtonGroup
@@ -144,6 +154,140 @@ public fun InputsPage() {
                             toggle("italic", "Italic")
                             toggle("underline", "Underline")
                         }
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Selection") {
+            CatalogSection(title = "Checkbox") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "CheckboxInput · states") {
+                        var checked by remember { mutableStateOf(true) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing4)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing2)) {
+                                CheckboxInput("Unchecked", false, {})
+                                CheckboxInput("Checked", checked, { checked = it })
+                                CheckboxInput("Indeterminate", CheckboxValue.Indeterminate, {})
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing2)) {
+                                CheckboxInput("Small", true, {}, size = ChoiceSize.Sm)
+                                CheckboxInput("Disabled", false, {}, enabled = false)
+                                CheckboxInput("Loading", true, {}, isLoading = true)
+                            }
+                        }
+                    }
+                    ComponentCard(annotation = "CheckboxList") {
+                        var selected by remember { mutableStateOf(setOf("email")) }
+                        CheckboxList(
+                            label = "Notifications",
+                            value = selected,
+                            onValueChange = { selected = it },
+                            description = "Choose how we reach you",
+                        ) {
+                            item("email", "Email")
+                            item("sms", "SMS")
+                            item("push", "Push", description = "Mobile only")
+                        }
+                    }
+                    ComponentCard(annotation = "CheckboxListItem") {
+                        var checked by remember { mutableStateOf(false) }
+                        CheckboxListItem(
+                            label = "Save password",
+                            checked = checked,
+                            onCheckedChange = { checked = it },
+                            description = "Autofill next time",
+                            endContent = { Text("Recommended") },
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "Radio") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "RadioList") {
+                        var value by remember { mutableStateOf<String?>("pro") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing6)) {
+                            RadioList(
+                                label = "Plan",
+                                value = value,
+                                onValueChange = { value = it },
+                            ) {
+                                item("free", "Free")
+                                item("pro", "Pro")
+                                item("team", "Team")
+                            }
+                            RadioList(
+                                label = "Billing",
+                                value = value,
+                                onValueChange = { value = it },
+                                orientation = ButtonOrientation.Horizontal,
+                                size = ChoiceSize.Sm,
+                            ) {
+                                item("free", "Monthly")
+                                item("pro", "Yearly")
+                            }
+                        }
+                    }
+                    ComponentCard(annotation = "RadioListItem") {
+                        var selected by remember { mutableStateOf("a") }
+                        RadioListItem(
+                            label = "Starter",
+                            selected = selected == "a",
+                            onClick = { selected = "a" },
+                            description = "For individuals",
+                        )
+                        RadioListItem(
+                            label = "Business",
+                            selected = selected == "b",
+                            onClick = { selected = "b" },
+                            description = "For teams",
+                        )
+                        RadioListItem(
+                            label = "Enterprise",
+                            selected = true,
+                            onClick = {},
+                            enabled = false,
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "Switch") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Switch") {
+                        Column(verticalArrangement = Arrangement.spacedBy(C5Theme.spacing.spacing2)) {
+                            var on by remember { mutableStateOf(true) }
+                            var off by remember { mutableStateOf(false) }
+                            Switch("Notifications", on, { on = it }, description = "Push alerts")
+                            Switch("Auto-save", off, { off = it }, size = ChoiceSize.Sm)
+                            Switch("Dark mode", true, {}, enabled = false)
+                            Switch("Syncing", true, {}, isLoading = true)
+                        }
+                    }
+                }
+            }
+            CatalogSection(title = "Slider") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Slider") {
+                        var volume by remember { mutableStateOf(40f) }
+                        var opacity by remember { mutableStateOf(75f) }
+                        Slider(
+                            label = "Volume",
+                            value = volume,
+                            onValueChange = { volume = it },
+                        )
+                        Slider(
+                            label = "Opacity",
+                            value = opacity,
+                            onValueChange = { opacity = it },
+                            step = 5f,
+                            description = "$opacity%",
+                        )
+                        Slider(
+                            label = "Disabled",
+                            value = 60f,
+                            onValueChange = {},
+                            enabled = false,
+                        )
                     }
                 }
             }
