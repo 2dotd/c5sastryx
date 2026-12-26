@@ -8,16 +8,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.c5s.astryx.Banner
+import io.c5s.astryx.BannerContainer
+import io.c5s.astryx.BannerStatus
+import io.c5s.astryx.Button
 import io.c5s.astryx.C5Theme
 import io.c5s.astryx.Card
 import io.c5s.astryx.CardVariant
 import io.c5s.astryx.ClickableCard
+import io.c5s.astryx.EmptyState
 import io.c5s.astryx.Item
 import io.c5s.astryx.List
 import io.c5s.astryx.ListItem
 import io.c5s.astryx.ListMarkerStyle
 import io.c5s.astryx.MetadataList
 import io.c5s.astryx.MetadataListItem
+import io.c5s.astryx.Pagination
+import io.c5s.astryx.PaginationSize
+import io.c5s.astryx.PaginationVariant
 import io.c5s.astryx.SelectableCard
 import io.c5s.astryx.Table
 import io.c5s.astryx.TableBody
@@ -27,6 +35,9 @@ import io.c5s.astryx.TableHeader
 import io.c5s.astryx.TableHeaderCell
 import io.c5s.astryx.TableRow
 import io.c5s.astryx.Text
+import io.c5s.astryx.Toast
+import io.c5s.astryx.ToastType
+import io.c5s.astryx.icons.C5Icons
 
 /**
  * Display page — q3's scope: Card, Item, List (+ListItem), MetadataList (+Item), Table,
@@ -145,6 +156,136 @@ public fun DisplayPage() {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Feedback") {
+            CatalogSection(title = "Banner") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Banner · statuses, dismiss, end content") {
+                        var dismissed by remember { mutableStateOf(false) }
+                        if (!dismissed) {
+                            Banner(
+                                status = BannerStatus.Info,
+                                title = "Scheduled maintenance",
+                                description = "Tonight from 02:00 to 03:00 UTC",
+                                isDismissable = true,
+                                onDismiss = { dismissed = true },
+                                endContent = { Text("Details") },
+                            )
+                        }
+                        Banner(
+                            status = BannerStatus.Warning,
+                            title = "Storage almost full",
+                            description = "85% of quota used",
+                        )
+                        Banner(
+                            status = BannerStatus.Error,
+                            title = "Deployment failed",
+                            description = "Build step exited with code 1",
+                        )
+                        Banner(status = BannerStatus.Success, title = "Changes saved")
+                    }
+                    ComponentCard(annotation = "Banner · collapsible content & section container") {
+                        Banner(
+                            status = BannerStatus.Info,
+                            title = "What's new",
+                            container = BannerContainer.Section,
+                            content = { Text("Inline details expand below the header.") },
+                        )
+                        Banner(
+                            status = BannerStatus.Warning,
+                            title = "Expanded by default",
+                            defaultIsOpen = true,
+                            content = { Text("Content is visible without interaction.") },
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "Toast") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Toast · info & error") {
+                        Toast(body = "Changes saved", type = ToastType.Info, isAutoHide = false)
+                        Toast(
+                            body = "Could not save changes",
+                            type = ToastType.Error,
+                            isAutoHide = false,
+                            endContent = { Text("Retry") },
+                        )
+                    }
+                    ComponentCard(annotation = "Toast · manual dismiss") {
+                        var dismissed by remember { mutableStateOf(false) }
+                        if (!dismissed) {
+                            Toast(
+                                body = "Export started",
+                                type = ToastType.Info,
+                                isAutoHide = false,
+                                onDismiss = { dismissed = true },
+                            )
+                        } else {
+                            Text("Toast dismissed")
+                        }
+                    }
+                }
+            }
+            CatalogSection(title = "EmptyState") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "EmptyState · default with action") {
+                        EmptyState(
+                            title = "No projects yet",
+                            description = "Create your first project to get started.",
+                            icon = C5Icons.Search,
+                            actions = { Button(label = "New project", onClick = {}) },
+                        )
+                    }
+                    ComponentCard(annotation = "EmptyState · compact") {
+                        EmptyState(
+                            title = "No results",
+                            description = "Try another search.",
+                            isCompact = true,
+                        )
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Pagination") {
+            CatalogSection(title = "Pagination") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Pages · sizes & ellipses") {
+                        var page by remember { mutableStateOf(4) }
+                        Pagination(page = page, onChange = { page = it }, totalPages = 10)
+                        Pagination(
+                            page = page,
+                            onChange = { page = it },
+                            totalPages = 10,
+                            size = PaginationSize.Sm,
+                        )
+                    }
+                    ComponentCard(annotation = "Count · compact · input") {
+                        var page by remember { mutableStateOf(3) }
+                        Pagination(
+                            page = page,
+                            onChange = { page = it },
+                            totalItems = 100,
+                            pageSize = 10,
+                            variant = PaginationVariant.Count,
+                        )
+                        Pagination(
+                            page = page,
+                            onChange = { page = it },
+                            totalPages = 8,
+                            variant = PaginationVariant.Compact,
+                            hasFirstLast = true,
+                        )
+                        Pagination(
+                            page = page,
+                            onChange = { page = it },
+                            totalPages = 8,
+                            variant = PaginationVariant.Input,
+                        )
                     }
                 }
             }
