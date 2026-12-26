@@ -317,6 +317,7 @@ public fun TransferListSelector(
     isOptional: Boolean = false,
     isLabelHidden: Boolean = false,
     colors: SelectorColors = SelectorDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     val available = options.filter { it.value !in value }
     val selected = options.filter { it.value in value }
@@ -348,42 +349,43 @@ public fun TransferListSelector(
                 color = colors.descriptionColor,
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(SelectorTokens.TransferListHeight),
-            horizontalArrangement = Arrangement.spacedBy(SelectorTokens.TransferGap),
+        val statusColors = FieldDefaults.colors(
+            disabledLabelColor = colors.disabledLabelColor,
+            errorColor = colors.errorColor,
+            warningColor = colors.warningColor,
+            successColor = colors.successColor,
+        )
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = statusColors,
+            isDisabled = !enabled,
         ) {
-            TransferPanel(
-                title = "Available",
-                options = available,
-                selected = false,
-                enabled = enabled,
-                colors = colors,
-                onToggle = ::toggle,
-                modifier = Modifier.weight(1f),
-            )
-            TransferPanel(
-                title = "Selected",
-                options = selected,
-                selected = true,
-                enabled = enabled,
-                colors = colors,
-                onToggle = ::toggle,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (status != null) {
-            FieldStatusMessage(
-                status = status,
-                isDisabled = !enabled,
-                colors = FieldDefaults.colors(
-                    disabledLabelColor = colors.disabledLabelColor,
-                    errorColor = colors.errorColor,
-                    warningColor = colors.warningColor,
-                    successColor = colors.successColor,
-                ),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SelectorTokens.TransferListHeight),
+                horizontalArrangement = Arrangement.spacedBy(SelectorTokens.TransferGap),
+            ) {
+                TransferPanel(
+                    title = "Available",
+                    options = available,
+                    selected = false,
+                    enabled = enabled,
+                    colors = colors,
+                    onToggle = ::toggle,
+                    modifier = Modifier.weight(1f),
+                )
+                TransferPanel(
+                    title = "Selected",
+                    options = selected,
+                    selected = true,
+                    enabled = enabled,
+                    colors = colors,
+                    onToggle = ::toggle,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -574,8 +576,11 @@ private fun SelectorTrigger(
     val shape = SelectorTokens.TriggerShape.value
     val borderColor = when {
         !enabled -> colors.triggerDisabledBorder
-        status?.type == FieldStatusType.Error -> colors.triggerBorderError
-        status != null && statusColors != null -> statusColors.statusBorderColor(status.type)
+        status != null && statusColors != null -> statusColors.controlBorderColor(
+            enabled = true,
+            status = status,
+            focused = false,
+        )
         else -> colors.triggerBorder
     }
     val textColor = when {

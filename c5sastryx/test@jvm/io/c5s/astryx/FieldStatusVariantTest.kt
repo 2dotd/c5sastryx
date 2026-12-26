@@ -11,6 +11,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
@@ -71,6 +72,55 @@ class FieldStatusVariantTest {
         assertEquals(32f, (field.bottom - field.top).value, 0.5f)
         onNodeWithText("Email is not valid").assertDoesNotExist()
         onNodeWithContentDescription("Error: Email is not valid").assertIsDisplayed()
+    }
+
+    @Test
+    fun tooltipVariantRevealsMessageOnClick() = runComposeUiTest {
+        setContent { field(FieldStatus("Email is not valid", FieldStatusType.Error), FieldStatusVariant.Tooltip) }
+        onNodeWithContentDescription("Error: Email is not valid").performClick()
+        waitForIdle()
+        onNodeWithText("Email is not valid").assertIsDisplayed()
+    }
+
+    @Test
+    fun tokenizerShowsStatusIconAndMessage() = runComposeUiTest {
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                Box(Modifier.size(width = 240.dp, height = 400.dp)) {
+                    Tokenizer(
+                        label = "Topics",
+                        tokens = emptyList(),
+                        onTokensChange = {},
+                        isLabelHidden = true,
+                        status = FieldStatus("Add a topic", FieldStatusType.Warning),
+                        modifier = Modifier.testTag("tokenizer"),
+                    )
+                }
+            }
+        }
+        onNodeWithContentDescription("Warning").assertIsDisplayed()
+        onNodeWithText("Add a topic").assertIsDisplayed()
+    }
+
+    @Test
+    fun selectorStatusUsesTooltipVariant() = runComposeUiTest {
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                Box(Modifier.size(width = 240.dp, height = 400.dp)) {
+                    Selector(
+                        label = "Fruit",
+                        options = listOf(SelectorOption("apple", "Apple")),
+                        value = null,
+                        onValueChange = {},
+                        isLabelHidden = true,
+                        status = FieldStatus("Pick one", FieldStatusType.Error),
+                        statusVariant = FieldStatusVariant.Tooltip,
+                    )
+                }
+            }
+        }
+        onNodeWithContentDescription("Error: Pick one").assertIsDisplayed()
+        onNodeWithText("Pick one").assertDoesNotExist()
     }
 
     @Test

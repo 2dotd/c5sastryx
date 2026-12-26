@@ -2,7 +2,8 @@ package io.c5s.astryx
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.ui.graphics.isSpecified
@@ -22,12 +23,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -253,6 +259,7 @@ internal fun FieldStatusIcon(
     enabled: Boolean = true,
 ) {
     if (status == null || variant == FieldStatusVariant.Detached) return
+    var pinned by remember(status.message) { mutableStateOf(false) }
     val tint = if (enabled) colors.statusIconColor(status.type) else colors.disabledTextColor
     val description = when (status.type) {
         FieldStatusType.Error -> "Error"
@@ -260,13 +267,21 @@ internal fun FieldStatusIcon(
         FieldStatusType.Success -> "Success"
     }
     if (variant == FieldStatusVariant.Tooltip && status.hasMessage) {
-        Tooltip(text = status.message) {
+        Tooltip(
+            text = status.message,
+            expanded = if (pinned) true else null,
+        ) {
             Icon(
                 imageVector = colors.statusIcon(status.type),
                 contentDescription = "$description: ${status.message}",
                 size = FieldTokens.StatusIconSize,
                 tint = tint,
-                modifier = Modifier.focusable(),
+                modifier = Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = { pinned = !pinned },
+                ),
             )
         }
     } else {

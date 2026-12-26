@@ -86,12 +86,7 @@ public fun Tokenizer(
     val shape = TokenizerTokens.ContainerShape.value
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val borderColor = when {
-        !enabled -> colors.disabledBorderColor
-        status != null -> colors.statusBorderColor(status.type)
-        focused -> colors.containerBorderColorFocused
-        else -> colors.containerBorderColor
-    }
+    val borderColor = colors.controlBorderColor(enabled, status, focused)
     val textColor = if (enabled) colors.textColor else colors.disabledTextColor
     val textStyle = TokenizerTokens.BodyStyle.value.copy(color = textColor)
     val horizontalPadding = if (size == ButtonSize.Sm) {
@@ -151,11 +146,16 @@ public fun Tokenizer(
                 .border(TokenizerTokens.BorderWidth, borderColor, shape)
                 .padding(horizontal = horizontalPadding, vertical = TokenizerTokens.PaddingVertical),
         ) {
-            FlowRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(TokenizerTokens.Gap),
-                verticalArrangement = Arrangement.spacedBy(TokenizerTokens.Gap),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(TokenizerTokens.Gap),
+                    verticalArrangement = Arrangement.spacedBy(TokenizerTokens.Gap),
+                ) {
                 tokens.forEach { token ->
                     Row(
                         modifier = Modifier
@@ -244,6 +244,8 @@ public fun Tokenizer(
                         }
                     },
                 )
+                }
+                FieldStatusIcon(status, statusVariant, colors, enabled)
             }
         }
         }
