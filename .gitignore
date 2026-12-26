@@ -8,3 +8,4 @@ local.properties
 .claude/settings.local.json
 *.iml
 *.hprof
+.kotlin-build.lock/
