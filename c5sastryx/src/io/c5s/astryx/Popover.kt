@@ -7,14 +7,22 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.internal.rememberAnchorPositionProvider
 import io.c5s.astryx.tokens.PopoverTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
@@ -49,9 +57,6 @@ public object PopoverDefaults {
     /** Gap between the anchor and the popover surface (spacing step 1 = 4dp). */
     public val gap: Dp = PopoverTokens.Gap
 
-    /** Maximum popover width on its own; pass `width` to pin an exact width. */
-    public val maxWidth: Dp = PopoverTokens.MaxWidth
-
     /** Popover corner shape: the Astryx container radius (12dp). */
     public val shape: Shape
         @Composable @ReadOnlyComposable get() = ShapeKeyTokens.Container.value
@@ -82,8 +87,8 @@ public object PopoverDefaults {
  * @param placement which side of the anchor the surface opens on.
  * @param alignment alignment along the placement side.
  * @param padding inner padding of the popover surface.
- * @param width optional fixed surface width; when `null` the surface wraps content up to
- *   [PopoverDefaults.maxWidth].
+ * @param width optional fixed surface width; when `null` the surface wraps content but is at
+ *   least as wide as [trigger] (Astryx `matchTrigger`).
  * @param colors resolved surface colors; defaults to [PopoverDefaults.colors].
  * @param focusable whether the popup takes focus (keyboard navigation and Escape); defaults true.
  * @param label optional accessible name for the popover pane.
@@ -105,7 +110,9 @@ public fun Popover(
     content: @Composable () -> Unit,
 ) {
     val positionProvider = rememberAnchorPositionProvider(placement, alignment, PopoverDefaults.gap)
-    Box(modifier = modifier) {
+    var triggerWidthPx by remember { mutableIntStateOf(0) }
+    val triggerWidth = with(LocalDensity.current) { triggerWidthPx.toDp() }
+    Box(modifier = modifier.onGloballyPositioned { triggerWidthPx = it.size.width }) {
         trigger()
         if (expanded) {
             Popup(
@@ -121,10 +128,11 @@ public fun Popover(
                 val widthModifier = if (width != null) {
                     Modifier.width(width)
                 } else {
-                    Modifier.widthIn(max = PopoverDefaults.maxWidth)
+                    Modifier.widthIn(min = triggerWidth)
                 }
                 Surface(
-                    modifier = widthModifier
+                    modifier = Modifier
+                        .testTag(OverlayTestTags.PopoverSurface)
                         .c5Elevation(PopoverDefaults.elevation, shape)
                         .then(
                             if (label != null) {
@@ -137,7 +145,7 @@ public fun Popover(
                     color = colors.containerColor,
                     contentColor = colors.contentColor,
                 ) {
-                    Box(modifier = Modifier.padding(padding)) {
+                    Box(modifier = widthModifier.padding(padding), propagateMinConstraints = true) {
                         content()
                     }
                 }

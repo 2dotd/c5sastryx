@@ -18,12 +18,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.internal.rememberAnchorPositionProvider
 import io.c5s.astryx.tokens.ShapeKeyTokens
 import io.c5s.astryx.tokens.TooltipTokens
@@ -140,6 +142,7 @@ public fun Tooltip(
                 Box(
                     modifier = Modifier
                         .widthIn(max = maxWidth)
+                        .testTag(OverlayTestTags.TooltipSurface)
                         .clip(shape)
                         .background(colors.containerColor)
                         .padding(

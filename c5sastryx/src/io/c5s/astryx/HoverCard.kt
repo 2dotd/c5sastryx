@@ -19,9 +19,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import io.c5s.astryx.internal.OverlayTestTags
 import io.c5s.astryx.internal.rememberAnchorPositionProvider
 import io.c5s.astryx.tokens.HoverCardTokens
 import io.c5s.astryx.tokens.ShapeKeyTokens
@@ -42,8 +44,8 @@ public object HoverCardDefaults {
     /** Gap between the trigger and the card (spacing step 1 = 4dp). */
     public val gap: Dp = HoverCardTokens.Gap
 
-    /** Maximum card width before content wraps (320dp). */
-    public val maxWidth: Dp = HoverCardTokens.MaxWidth
+    /** Optional maximum card width; `null` by default so the card wraps content without a cap. */
+    public val maxWidth: Dp? = null
 
     /** Show delay after hover or focus arrives, in milliseconds (300ms). */
     public const val delayMillis: Int = HoverCardTokens.DelayMillis
@@ -81,7 +83,7 @@ public object HoverCardDefaults {
  * @param delayMillis show delay in milliseconds.
  * @param hideDelayMillis hide delay in milliseconds.
  * @param colors resolved card colors; defaults to [HoverCardDefaults.colors].
- * @param maxWidth maximum card width before content wraps.
+ * @param maxWidth optional maximum card width; `null` wraps content without a cap.
  * @param trigger the trigger content.
  * @param content the card content.
  */
@@ -95,7 +97,7 @@ public fun HoverCard(
     delayMillis: Int = HoverCardDefaults.delayMillis,
     hideDelayMillis: Int = HoverCardDefaults.hideDelayMillis,
     colors: HoverCardColors = HoverCardDefaults.colors(),
-    maxWidth: Dp = HoverCardDefaults.maxWidth,
+    maxWidth: Dp? = HoverCardDefaults.maxWidth,
     trigger: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -137,9 +139,14 @@ public fun HoverCard(
                 ),
             ) {
                 val shape = HoverCardDefaults.shape
+                val widthModifier = if (maxWidth != null) {
+                    Modifier.widthIn(max = maxWidth)
+                } else {
+                    Modifier
+                }
                 Surface(
-                    modifier = Modifier
-                        .widthIn(max = maxWidth)
+                    modifier = widthModifier
+                        .testTag(OverlayTestTags.HoverCardSurface)
                         .c5Elevation(HoverCardDefaults.elevation, shape)
                         .hoverable(interactionSource = cardSource),
                     shape = shape,

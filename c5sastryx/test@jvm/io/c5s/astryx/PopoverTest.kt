@@ -17,7 +17,6 @@ class PopoverTest {
     fun popoverDefaultsUseAstryxTokens() {
         assertEquals(12.dp, PopoverDefaults.padding)
         assertEquals(4.dp, PopoverDefaults.gap)
-        assertEquals(480.dp, PopoverDefaults.maxWidth)
         assertEquals(ElevationLevel.Low, PopoverDefaults.elevation)
     }
 

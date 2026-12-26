@@ -3,6 +3,7 @@ package io.c5s.astryx.internal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.c5s.astryx.MenuColors
@@ -42,17 +44,22 @@ internal fun MenuSurface(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MenuDefaults.shape
+    val widthModifier = if (width != null) {
+        Modifier.width(width)
+    } else {
+        Modifier.widthIn(min = minWidth).width(IntrinsicSize.Max)
+    }
     Surface(
         modifier = modifier
-            .then(if (width != null) Modifier.width(width) else Modifier.widthIn(min = minWidth))
             .heightIn(max = MenuDefaults.maxHeight)
+            .testTag(OverlayTestTags.MenuSurface)
             .c5Elevation(MenuDefaults.elevation, shape),
         shape = shape,
         color = colors.containerColor,
         contentColor = colors.contentColor,
     ) {
         Column(
-            modifier = Modifier
+            modifier = widthModifier
                 .verticalScroll(rememberScrollState())
                 .padding(MenuDefaults.padding),
             verticalArrangement = Arrangement.spacedBy(MenuDefaults.gap),

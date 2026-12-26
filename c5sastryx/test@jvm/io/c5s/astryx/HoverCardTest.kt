@@ -17,7 +17,7 @@ class HoverCardTest {
     fun hoverCardDefaultsUseAstryxTokens() {
         assertEquals(12.dp, HoverCardDefaults.padding)
         assertEquals(4.dp, HoverCardDefaults.gap)
-        assertEquals(320.dp, HoverCardDefaults.maxWidth)
+        assertEquals(null, HoverCardDefaults.maxWidth)
         assertEquals(300, HoverCardDefaults.delayMillis)
         assertEquals(200, HoverCardDefaults.hideDelayMillis)
         assertEquals(ElevationLevel.Med, HoverCardDefaults.elevation)
