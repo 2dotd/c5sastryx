@@ -23,11 +23,15 @@ import io.c5s.astryx.ChoiceSize
 import io.c5s.astryx.Field
 import io.c5s.astryx.FieldStatus
 import io.c5s.astryx.FieldStatusType
+import io.c5s.astryx.FileInput
 import io.c5s.astryx.FormLayout
 import io.c5s.astryx.IconButton
 import io.c5s.astryx.InputGroup
 import io.c5s.astryx.InputGroupText
+import io.c5s.astryx.ListInput
 import io.c5s.astryx.NumberInput
+import io.c5s.astryx.SelectableCardGroup
+import io.c5s.astryx.Stepper
 import io.c5s.astryx.TextArea
 import io.c5s.astryx.TextInput
 import io.c5s.astryx.RadioList
@@ -417,6 +421,109 @@ public fun InputsPage() {
                                     modifier = Modifier.weight(1f),
                                 )
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        PageSection(title = "Stepper, File & List") {
+            CatalogSection(title = "Stepper") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "Stepper") {
+                        var quantity by remember { mutableStateOf(2) }
+                        Stepper(
+                            label = "Quantity",
+                            value = quantity,
+                            onValueChange = { quantity = it },
+                            min = 1,
+                            max = 5,
+                            description = "Max 5 per order",
+                        )
+                        Stepper(
+                            label = "Small",
+                            value = 1,
+                            onValueChange = {},
+                            size = ButtonSize.Sm,
+                            isOptional = true,
+                        )
+                        Stepper(
+                            label = "Disabled",
+                            value = 3,
+                            onValueChange = {},
+                            enabled = false,
+                        )
+                    }
+                    ComponentCard(annotation = "FileInput") {
+                        var files by remember { mutableStateOf(listOf("brand-guide.pdf")) }
+                        FileInput(
+                            label = "Attachments",
+                            onBrowse = { files = files + "new-file.png" },
+                            accept = ".png, .pdf",
+                            multiple = true,
+                            files = files,
+                            onRemoveFile = { file -> files = files - file },
+                            description = "Max 10MB per file",
+                        )
+                        FileInput(
+                            label = "Disabled",
+                            onBrowse = {},
+                            enabled = false,
+                            status = FieldStatus("Uploads are paused", FieldStatusType.Warning),
+                        )
+                    }
+                    ComponentCard(annotation = "ListInput") {
+                        var tags by remember { mutableStateOf(listOf("design", "mobile")) }
+                        ListInput(
+                            label = "Tags",
+                            values = tags,
+                            onValuesChange = { tags = it },
+                            placeholder = "Tag name",
+                            minItems = 1,
+                            description = "At least one tag",
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "SelectableCardGroup") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "SelectableCardGroup · single") {
+                        var plan by remember { mutableStateOf<String?>("pro") }
+                        SelectableCardGroup(
+                            label = "Plan",
+                            value = plan,
+                            onValueChange = { plan = it },
+                        ) {
+                            item("free") {
+                                Column {
+                                    Text("Free")
+                                    Text("For individuals")
+                                }
+                            }
+                            item("pro") {
+                                Column {
+                                    Text("Pro")
+                                    Text("For power users")
+                                }
+                            }
+                            item("team") {
+                                Column {
+                                    Text("Team")
+                                    Text("For organizations")
+                                }
+                            }
+                        }
+                    }
+                    ComponentCard(annotation = "SelectableCardGroup · multiple") {
+                        var addons by remember { mutableStateOf(setOf("backup")) }
+                        SelectableCardGroup(
+                            label = "Add-ons",
+                            value = addons,
+                            onValueChange = { addons = it },
+                            orientation = ButtonOrientation.Vertical,
+                        ) {
+                            item("backup") { Text("Backup") }
+                            item("analytics") { Text("Analytics") }
                         }
                     }
                 }
