@@ -3,13 +3,17 @@ package io.c5s.astryx
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -102,6 +106,53 @@ class DateInputTest {
         onNode(hasSetTextAction()).performTextInput("20122026")
         waitForIdle()
         assertEquals("2026-12-20", value)
+    }
+
+    @Test
+    fun dateInputTypingUpdatesValueAndEditableDisplay() = runComposeUiTest {
+        val value = mutableStateOf("")
+        setContent {
+            C5Theme {
+                DateInput(label = "Birthday", value = value.value, onValueChange = { value.value = it })
+            }
+        }
+        waitForIdle()
+        val field = onNode(hasSetTextAction())
+        field.performTextInput("20122026")
+        waitForIdle()
+        assertEquals("2026-12-20", value.value)
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("20/12/2026"),
+            ),
+        )
+    }
+
+    @Test
+    fun dateInputExternalValueChangeUpdatesDisplay() = runComposeUiTest {
+        val value = mutableStateOf("2026-12-20")
+        setContent {
+            C5Theme {
+                DateInput(label = "Birthday", value = value.value, onValueChange = { value.value = it })
+            }
+        }
+        waitForIdle()
+        val field = onNode(hasSetTextAction())
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("December 20, 2026"),
+            ),
+        )
+        runOnIdle { value.value = "2026-12-25" }
+        waitForIdle()
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("December 25, 2026"),
+            ),
+        )
     }
 
     @Test

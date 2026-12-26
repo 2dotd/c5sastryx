@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,9 +38,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.FieldTokens
 import io.c5s.astryx.tokens.TimeInputTokens
 
@@ -169,6 +174,20 @@ public fun TimeInput(
         onValueChange(isoTime(target, hasSeconds))
     }
 
+    val sync = rememberSyncedTextFieldState(
+        value = text,
+        onValueChange = { input ->
+            text = input
+            if (input.isEmpty()) {
+                onValueChange("")
+            } else {
+                commitTyped(input)
+            }
+        },
+        inputTransformation = if (hasSeconds) TimeInputSecondsTransformation else TimeInputTransformation,
+    )
+    val inputState = sync.state
+
     val borderColor = when {
         !enabled -> colors.disabledBorderColor
         status?.type == FieldStatusType.Error -> colors.containerBorderColorError
@@ -216,17 +235,7 @@ public fun TimeInput(
             )
         }
         BasicTextField(
-            value = text,
-            onValueChange = { input ->
-                val digits = input.filter { it.isDigit() }.take(if (hasSeconds) 6 else 4)
-                val formatted = formatTimeDigits(digits, hasSeconds)
-                text = formatted
-                if (formatted.isEmpty()) {
-                    onValueChange("")
-                } else {
-                    commitTyped(formatted)
-                }
-            },
+            state = inputState,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(size.controlHeight())
@@ -257,12 +266,13 @@ public fun TimeInput(
                     if (isLabelHidden) contentDescription = label
                 },
             enabled = enabled,
+            inputTransformation = sync.inputTransformation,
             textStyle = textStyle,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactionSource,
             cursorBrush = SolidColor(scheme.accent),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            decorationBox = { innerTextField ->
+            decorator = TextFieldDecorator { innerTextField ->
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
@@ -274,7 +284,7 @@ public fun TimeInput(
                         modifier = Modifier.weight(1f),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        if (text.isEmpty() && !focused) {
+                        if (inputState.text.isEmpty() && !focused) {
                             Text(
                                 text = placeholder,
                                 style = FieldTokens.InputStyle.value,
@@ -413,6 +423,18 @@ private fun formatTimeDigits(digits: String, hasSeconds: Boolean): String = buil
         if (index == 2 || index == 4) append(':')
         append(ch)
     }
+}
+
+private val TimeInputTransformation = timeInputTransformation(hasSeconds = false)
+private val TimeInputSecondsTransformation = timeInputTransformation(hasSeconds = true)
+
+private fun timeInputTransformation(hasSeconds: Boolean): InputTransformation = InputTransformation {
+    val digits = asCharSequence().filter { it.isDigit() }.take(if (hasSeconds) 6 else 4).toString()
+    val formatted = formatTimeDigits(digits, hasSeconds)
+    if (asCharSequence().toString() != formatted) {
+        replace(0, length, formatted)
+    }
+    selection = TextRange(formatted.length)
 }
 
 private fun isoOfAdjusted(

@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,9 +34,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.rememberSyncedTextFieldState
 import io.c5s.astryx.tokens.DateInputTokens
 import io.c5s.astryx.tokens.FieldTokens
 
@@ -138,6 +143,22 @@ public fun DateInput(
     LaunchedEffect(value, focused) {
         if (!focused) text = displayText(value, format)
     }
+    val sync = rememberSyncedTextFieldState(
+        value = text,
+        onValueChange = { input ->
+            text = input
+            if (input.isEmpty()) {
+                onValueChange("")
+            } else {
+                val parsed = parseTypedDate(input)
+                if (parsed != null && withinBounds(parsed, minDate, maxDate)) {
+                    onValueChange(isoOf(parsed))
+                }
+            }
+        },
+        inputTransformation = DateInputTransformation,
+    )
+    val inputState = sync.state
 
     val borderColor = when {
         !enabled -> colors.disabledBorderColor
@@ -192,20 +213,7 @@ public fun DateInput(
             modifier = Modifier.fillMaxWidth(),
             trigger = {
                 BasicTextField(
-                    value = text,
-                    onValueChange = { input ->
-                        val digits = input.filter { it.isDigit() }.take(8)
-                        val formatted = formatDigits(digits)
-                        text = formatted
-                        if (formatted.isEmpty()) {
-                            onValueChange("")
-                        } else {
-                            val parsed = parseTypedDate(formatted)
-                            if (parsed != null && withinBounds(parsed, minDate, maxDate)) {
-                                onValueChange(isoOf(parsed))
-                            }
-                        }
-                    },
+                    state = inputState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(size.controlHeight())
@@ -218,12 +226,13 @@ public fun DateInput(
                             if (isLabelHidden) contentDescription = label
                         },
                     enabled = enabled,
+                    inputTransformation = sync.inputTransformation,
                     textStyle = textStyle,
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     interactionSource = interactionSource,
                     cursorBrush = SolidColor(scheme.accent),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    decorationBox = { innerTextField ->
+                    decorator = TextFieldDecorator { innerTextField ->
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
@@ -235,7 +244,7 @@ public fun DateInput(
                                 modifier = Modifier.weight(1f),
                                 contentAlignment = Alignment.CenterStart,
                             ) {
-                                if (text.isEmpty() && !focused) {
+                                if (inputState.text.isEmpty() && !focused) {
                                     Text(
                                         text = placeholder,
                                         style = FieldTokens.InputStyle.value,
@@ -378,6 +387,15 @@ private fun formatDigits(digits: String): String = buildString {
         if (index == 2 || index == 4) append('/')
         append(ch)
     }
+}
+
+private val DateInputTransformation = InputTransformation {
+    val digits = asCharSequence().filter { it.isDigit() }.take(8).toString()
+    val formatted = formatDigits(digits)
+    if (asCharSequence().toString() != formatted) {
+        replace(0, length, formatted)
+    }
+    selection = TextRange(formatted.length)
 }
 
 private fun parseTypedDate(text: String): CalendarDate? {

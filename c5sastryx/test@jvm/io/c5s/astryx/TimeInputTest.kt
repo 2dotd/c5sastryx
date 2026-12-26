@@ -4,7 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -107,6 +111,53 @@ class TimeInputTest {
         fields[1].performTextInput("143015")
         waitForIdle()
         assertEquals("14:30:15", secondsValue)
+    }
+
+    @Test
+    fun timeInputTypingUpdatesValueAndEditableDisplay() = runComposeUiTest {
+        val value = mutableStateOf("")
+        setContent {
+            C5Theme {
+                TimeInput(label = "Start", value = value.value, onValueChange = { value.value = it })
+            }
+        }
+        waitForIdle()
+        val field = onNode(hasSetTextAction())
+        field.performTextInput("1430")
+        waitForIdle()
+        assertEquals("14:30", value.value)
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("14:30"),
+            ),
+        )
+    }
+
+    @Test
+    fun timeInputExternalValueChangeUpdatesDisplay() = runComposeUiTest {
+        val value = mutableStateOf("14:30")
+        setContent {
+            C5Theme {
+                TimeInput(label = "Start", value = value.value, onValueChange = { value.value = it })
+            }
+        }
+        waitForIdle()
+        val field = onNode(hasSetTextAction())
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("14:30"),
+            ),
+        )
+        runOnIdle { value.value = "09:05" }
+        waitForIdle()
+        field.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText,
+                AnnotatedString("09:05"),
+            ),
+        )
     }
 
     @Test
