@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.TextUnit
 import io.c5s.astryx.tokens.TimerTokens
 import io.c5s.astryx.tokens.TypographyKeyTokens
 import kotlinx.coroutines.delay
+import kotlin.time.Clock
 
 /** Duration representation used by [Timer]. */
 public enum class TimerFormat {
@@ -111,15 +112,15 @@ public fun Timer(
     fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight? = null,
 ) {
-    val mountTime = remember { System.currentTimeMillis() }
+    val mountTime = remember { Clock.System.now().toEpochMilliseconds() }
     val resolvedStart = startTimeMillis ?: mountTime
     val elapsedMillis by produceState(
-        initialValue = (System.currentTimeMillis() - resolvedStart).coerceAtLeast(0L),
+        initialValue = (Clock.System.now().toEpochMilliseconds() - resolvedStart).coerceAtLeast(0L),
         key1 = resolvedStart,
         key2 = format,
     ) {
         while (true) {
-            val now = System.currentTimeMillis()
+            val now = Clock.System.now().toEpochMilliseconds()
             val elapsed = (now - resolvedStart).coerceAtLeast(0L)
             value = elapsed
             val wait = millisUntilNextChange(now, resolvedStart, elapsed, format)
