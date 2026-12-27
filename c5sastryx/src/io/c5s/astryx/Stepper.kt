@@ -75,11 +75,18 @@ public fun Stepper(
     isOptional: Boolean = false,
     isLabelHidden: Boolean = false,
     colors: StepperColors = StepperDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Detached,
 ) {
     val canDecrease = enabled && (min == null || value - step >= min)
     val canIncrease = enabled && (max == null || value + step <= max)
     val valueColor = if (enabled) colors.valueColor else colors.disabledValueColor
     val labelColor = if (enabled) colors.labelColor else colors.disabledLabelColor
+    val fieldColors = FieldDefaults.colors(
+        disabledLabelColor = colors.disabledLabelColor,
+        errorColor = colors.errorColor,
+        warningColor = colors.warningColor,
+        successColor = colors.successColor,
+    )
 
     Column(
         modifier = modifier,
@@ -117,64 +124,46 @@ public fun Stepper(
                 color = colors.descriptionColor,
             )
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(StepperTokens.Gap),
-            verticalAlignment = Alignment.CenterVertically,
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = fieldColors,
+            isDisabled = !enabled,
         ) {
-            IconButton(
-                label = "Decrease $label",
-                icon = C5Icons.Minus,
-                onClick = { onValueChange((value - step).coerceAtLeast(min ?: Int.MIN_VALUE)) },
-                variant = ButtonVariant.Secondary,
-                size = size,
-                enabled = canDecrease,
-            )
-            Box(
-                modifier = Modifier.widthIn(min = StepperTokens.ValueMinWidth),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = value.toString(),
-                    modifier = Modifier.padding(horizontal = StepperTokens.ValuePaddingHorizontal),
-                    style = StepperTokens.ValueStyle.value,
-                    color = valueColor,
-                )
-            }
-            IconButton(
-                label = "Increase $label",
-                icon = C5Icons.Plus,
-                onClick = { onValueChange((value + step).coerceAtMost(max ?: Int.MAX_VALUE)) },
-                variant = ButtonVariant.Secondary,
-                size = size,
-                enabled = canIncrease,
-            )
-        }
-        if (status != null) {
-            val statusColor = when (status.type) {
-                FieldStatusType.Error -> colors.errorColor
-                FieldStatusType.Warning -> colors.warningColor
-                FieldStatusType.Success -> colors.successColor
-            }
-            val statusIcon = when (status.type) {
-                FieldStatusType.Error -> C5Icons.Error
-                FieldStatusType.Warning -> C5Icons.Warning
-                FieldStatusType.Success -> C5Icons.Success
-            }
             Row(
-                horizontalArrangement = Arrangement.spacedBy(StepperTokens.StatusGap),
+                horizontalArrangement = Arrangement.spacedBy(StepperTokens.Gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = statusIcon,
-                    contentDescription = null,
-                    size = StepperTokens.IconSize,
-                    tint = if (enabled) statusColor else colors.disabledLabelColor,
+                IconButton(
+                    label = "Decrease $label",
+                    icon = C5Icons.Minus,
+                    onClick = { onValueChange((value - step).coerceAtLeast(min ?: Int.MIN_VALUE)) },
+                    variant = ButtonVariant.Secondary,
+                    size = size,
+                    enabled = canDecrease,
                 )
-                Text(
-                    text = status.message,
-                    style = StepperTokens.SupportingStyle.value,
-                    color = if (enabled) statusColor else colors.disabledLabelColor,
+                Box(
+                    modifier = Modifier.widthIn(min = StepperTokens.ValueMinWidth),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = value.toString(),
+                        modifier = Modifier.padding(horizontal = StepperTokens.ValuePaddingHorizontal),
+                        style = StepperTokens.ValueStyle.value,
+                        color = valueColor,
+                    )
+                }
+                IconButton(
+                    label = "Increase $label",
+                    icon = C5Icons.Plus,
+                    onClick = { onValueChange((value + step).coerceAtMost(max ?: Int.MAX_VALUE)) },
+                    variant = ButtonVariant.Secondary,
+                    size = size,
+                    enabled = canIncrease,
                 )
+                if (status != null && statusVariant == FieldStatusVariant.Tooltip) {
+                    FieldStatusIcon(status, statusVariant, fieldColors, enabled)
+                }
             }
         }
     }

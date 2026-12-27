@@ -3,6 +3,7 @@ package io.c5s.astryx
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
@@ -172,5 +174,160 @@ class FieldStatusVariantTest {
         val area = onNodeWithTag("area").getBoundsInRoot()
         // 84 + 42 - 6
         assertEquals(120f, (area.bottom - area.top).value, 0.5f)
+    }
+
+    private fun DpRect.height(): Float = (bottom - top).value
+
+    @Test
+    fun fileInputDefaultsToDetachedAndAttachedTucksUnderDropzone() = runComposeUiTest {
+        val status = mutableStateOf<FieldStatus?>(null)
+        val variant = mutableStateOf(FieldStatusVariant.Detached)
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                FileInput(
+                    label = "Files",
+                    onBrowse = {},
+                    isLabelHidden = true,
+                    status = status.value,
+                    statusVariant = variant.value,
+                    modifier = Modifier.testTag("file"),
+                )
+            }
+        }
+        val baseHeight = onNodeWithTag("file").getBoundsInRoot().height()
+        runOnIdle { status.value = FieldStatus("Upload failed", FieldStatusType.Error) }
+        waitForIdle()
+        val detachedHeight = onNodeWithTag("file").getBoundsInRoot().height()
+        assertEquals(baseHeight + 40f, detachedHeight, 0.5f)
+        onNodeWithText("Upload failed").assertIsDisplayed()
+        onNodeWithContentDescription("Error").assertDoesNotExist()
+
+        runOnIdle {
+            variant.value = FieldStatusVariant.Attached
+            status.value = FieldStatus("Upload failed", FieldStatusType.Error)
+        }
+        waitForIdle()
+        val attachedHeight = onNodeWithTag("file").getBoundsInRoot().height()
+        assertEquals(baseHeight + 36f, attachedHeight, 0.5f)
+    }
+
+    @Test
+    fun fileInputTooltipShowsIconAndRevealsMessageOnClick() = runComposeUiTest {
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                FileInput(
+                    label = "Files",
+                    onBrowse = {},
+                    isLabelHidden = true,
+                    status = FieldStatus("Upload failed", FieldStatusType.Error),
+                    statusVariant = FieldStatusVariant.Tooltip,
+                )
+            }
+        }
+        onNodeWithText("Upload failed").assertDoesNotExist()
+        onNodeWithContentDescription("Error: Upload failed").performClick()
+        waitForIdle()
+        onNodeWithText("Upload failed").assertIsDisplayed()
+    }
+
+    @Test
+    fun fileInputStatusColorsUseFieldTokensForAllTypes() = runComposeUiTest {
+        var colors: FileInputColors? = null
+        var scheme: ColorScheme? = null
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                colors = FileInputDefaults.colors()
+                scheme = C5Theme.colorScheme
+            }
+        }
+        val c = colors!!
+        val s = scheme!!
+        assertEquals(s.borderError, c.errorBorderColor)
+        assertEquals(s.borderWarning, c.warningBorderColor)
+        assertEquals(s.borderSuccess, c.successBorderColor)
+        assertEquals(s.iconError, c.errorIconColor)
+        assertEquals(s.iconWarning, c.warningIconColor)
+        assertEquals(s.iconSuccess, c.successIconColor)
+        assertEquals(s.errorMuted, c.errorMutedColor)
+        assertEquals(s.warningMuted, c.warningMutedColor)
+        assertEquals(s.successMuted, c.successMutedColor)
+        assertEquals(s.onErrorMuted, c.onErrorMutedColor)
+        assertEquals(s.onWarningMuted, c.onWarningMutedColor)
+        assertEquals(s.onSuccessMuted, c.onSuccessMutedColor)
+    }
+
+    @Test
+    fun stepperStatusDefaultsDetachedAndTooltipShowsIcon() = runComposeUiTest {
+        val status = mutableStateOf<FieldStatus?>(null)
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                Stepper(
+                    label = "Quantity",
+                    value = 1,
+                    onValueChange = {},
+                    status = status.value,
+                    modifier = Modifier.testTag("stepper"),
+                )
+            }
+        }
+        val baseHeight = onNodeWithTag("stepper").getBoundsInRoot().height()
+        runOnIdle { status.value = FieldStatus("Out of stock", FieldStatusType.Error) }
+        waitForIdle()
+        val detachedHeight = onNodeWithTag("stepper").getBoundsInRoot().height()
+        assertEquals(baseHeight + 40f, detachedHeight, 0.5f)
+        onNodeWithText("Out of stock").assertIsDisplayed()
+    }
+
+    @Test
+    fun stepperTooltipVariantRevealsMessage() = runComposeUiTest {
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                Stepper(
+                    label = "Quantity",
+                    value = 1,
+                    onValueChange = {},
+                    status = FieldStatus("Out of stock", FieldStatusType.Error),
+                    statusVariant = FieldStatusVariant.Tooltip,
+                )
+            }
+        }
+        onNodeWithText("Out of stock").assertDoesNotExist()
+        onNodeWithContentDescription("Error: Out of stock").performClick()
+        waitForIdle()
+        onNodeWithText("Out of stock").assertIsDisplayed()
+    }
+
+    @Test
+    fun powerSearchForwardsTooltipVariant() = runComposeUiTest {
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                PowerSearch(
+                    label = "Search",
+                    value = "",
+                    onValueChange = {},
+                    isLabelHidden = true,
+                    status = FieldStatus("Bad query", FieldStatusType.Warning),
+                    statusVariant = FieldStatusVariant.Tooltip,
+                )
+            }
+        }
+        onNodeWithText("Bad query").assertDoesNotExist()
+        onNodeWithContentDescription("Warning: Bad query").assertIsDisplayed()
+    }
+
+    @Test
+    fun listInputShowsDetachedStatusMessage() = runComposeUiTest {
+        setContent {
+            C5Theme(colorScheme = lightColorScheme()) {
+                ListInput(
+                    label = "Tags",
+                    values = listOf("alpha"),
+                    onValuesChange = {},
+                    isLabelHidden = true,
+                    status = FieldStatus("Duplicate tag", FieldStatusType.Error),
+                )
+            }
+        }
+        onNodeWithText("Duplicate tag").assertIsDisplayed()
     }
 }

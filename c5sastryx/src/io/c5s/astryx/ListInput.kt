@@ -54,50 +54,56 @@ public fun ListInput(
                 color = colors.descriptionColor,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(ListInputTokens.RowGap)) {
-            values.forEachIndexed { index, item ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(ListInputTokens.Gap),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextInput(
-                        label = "$label item ${index + 1}",
-                        value = item,
-                        onValueChange = { updated ->
-                            onValuesChange(values.toMutableList().also { it[index] = updated })
-                        },
-                        modifier = Modifier.weight(1f),
-                        placeholder = placeholder,
-                        size = size,
-                        enabled = enabled,
-                        isLabelHidden = true,
-                        colors = colors,
-                    )
-                    if (values.size > minItems) {
-                        IconButton(
-                            label = "Remove $label item ${index + 1}",
-                            icon = C5Icons.Close,
-                            onClick = {
-                                onValuesChange(values.toMutableList().also { it.removeAt(index) })
-                            },
-                            variant = ButtonVariant.Ghost,
-                            size = size,
-                            enabled = enabled,
-                        )
+        FieldControlWithStatus(
+            status = status,
+            variant = FieldStatusVariant.Detached,
+            colors = colors,
+            isDisabled = !enabled,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(ListInputTokens.FieldGap)) {
+                Column(verticalArrangement = Arrangement.spacedBy(ListInputTokens.RowGap)) {
+                    values.forEachIndexed { index, item ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(ListInputTokens.Gap),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextInput(
+                                label = "$label item ${index + 1}",
+                                value = item,
+                                onValueChange = { updated ->
+                                    onValuesChange(values.toMutableList().also { it[index] = updated })
+                                },
+                                modifier = Modifier.weight(1f),
+                                placeholder = placeholder,
+                                size = size,
+                                enabled = enabled,
+                                isLabelHidden = true,
+                                colors = colors,
+                            )
+                            if (values.size > minItems) {
+                                IconButton(
+                                    label = "Remove $label item ${index + 1}",
+                                    icon = C5Icons.Close,
+                                    onClick = {
+                                        onValuesChange(values.toMutableList().also { it.removeAt(index) })
+                                    },
+                                    variant = ButtonVariant.Ghost,
+                                    size = size,
+                                    enabled = enabled,
+                                )
+                            }
+                        }
                     }
                 }
+                Button(
+                    label = addLabel,
+                    onClick = { onValuesChange(values + "") },
+                    variant = ButtonVariant.Secondary,
+                    size = size,
+                    enabled = canAdd,
+                    icon = C5Icons.Plus,
+                )
             }
-        }
-        Button(
-            label = addLabel,
-            onClick = { onValuesChange(values + "") },
-            variant = ButtonVariant.Secondary,
-            size = size,
-            enabled = canAdd,
-            icon = C5Icons.Plus,
-        )
-        if (status != null) {
-            FieldStatusMessage(status = status, isDisabled = !enabled, colors = colors)
         }
     }
 }

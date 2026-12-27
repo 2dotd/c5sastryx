@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.dp
 internal object FileInputTokens {
     val ContainerColor = ColorSchemeKeyTokens.BackgroundMuted
     val ContainerBorderColor = ColorSchemeKeyTokens.Border
-    val ContainerBorderColorError = ColorSchemeKeyTokens.Error
+    val ContainerBorderColorError = ColorSchemeKeyTokens.BorderError
     val DisabledContainerColor = ColorSchemeKeyTokens.BackgroundMuted
     val DisabledBorderColor = ColorSchemeKeyTokens.Border
     val DisabledTextColor = ColorSchemeKeyTokens.TextDisabled
@@ -17,6 +17,18 @@ internal object FileInputTokens {
     val ErrorColor = ColorSchemeKeyTokens.Error
     val WarningColor = ColorSchemeKeyTokens.Warning
     val SuccessColor = ColorSchemeKeyTokens.Success
+    val ErrorBorderColor = ColorSchemeKeyTokens.BorderError
+    val WarningBorderColor = ColorSchemeKeyTokens.BorderWarning
+    val SuccessBorderColor = ColorSchemeKeyTokens.BorderSuccess
+    val ErrorIconColor = ColorSchemeKeyTokens.IconError
+    val WarningIconColor = ColorSchemeKeyTokens.IconWarning
+    val SuccessIconColor = ColorSchemeKeyTokens.IconSuccess
+    val ErrorMutedColor = ColorSchemeKeyTokens.ErrorMuted
+    val WarningMutedColor = ColorSchemeKeyTokens.WarningMuted
+    val SuccessMutedColor = ColorSchemeKeyTokens.SuccessMuted
+    val OnErrorMutedColor = ColorSchemeKeyTokens.OnErrorMuted
+    val OnWarningMutedColor = ColorSchemeKeyTokens.OnWarningMuted
+    val OnSuccessMutedColor = ColorSchemeKeyTokens.OnSuccessMuted
     val FileTextColor = ColorSchemeKeyTokens.TextPrimary
     val RemoveIconColor = ColorSchemeKeyTokens.TextSecondary
 

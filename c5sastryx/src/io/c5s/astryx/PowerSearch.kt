@@ -38,6 +38,7 @@ public fun PowerSearch(
     isLabelHidden: Boolean = false,
     onSubmit: (() -> Unit)? = null,
     colors: FieldColors = PowerSearchDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Attached,
 ) {
     TextInput(
         label = label,
@@ -66,6 +67,7 @@ public fun PowerSearch(
         },
         onSubmit = onSubmit,
         colors = colors,
+        statusVariant = statusVariant,
     )
 }
 

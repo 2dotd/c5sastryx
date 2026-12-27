@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.style.TextOverflow
 import io.c5s.astryx.icons.C5Icons
 import io.c5s.astryx.tokens.FileInputTokens
@@ -32,6 +33,18 @@ public data class FileInputColors(
     val successColor: Color,
     val fileTextColor: Color,
     val removeIconColor: Color,
+    val errorBorderColor: Color = Color.Unspecified,
+    val warningBorderColor: Color = Color.Unspecified,
+    val successBorderColor: Color = Color.Unspecified,
+    val errorIconColor: Color = Color.Unspecified,
+    val warningIconColor: Color = Color.Unspecified,
+    val successIconColor: Color = Color.Unspecified,
+    val errorMutedColor: Color = Color.Unspecified,
+    val warningMutedColor: Color = Color.Unspecified,
+    val successMutedColor: Color = Color.Unspecified,
+    val onErrorMutedColor: Color = Color.Unspecified,
+    val onWarningMutedColor: Color = Color.Unspecified,
+    val onSuccessMutedColor: Color = Color.Unspecified,
 )
 
 /** Defaults for [FileInput]. */
@@ -51,6 +64,18 @@ public object FileInputDefaults {
         successColor: Color = FileInputTokens.SuccessColor.value,
         fileTextColor: Color = FileInputTokens.FileTextColor.value,
         removeIconColor: Color = FileInputTokens.RemoveIconColor.value,
+        errorBorderColor: Color = containerBorderColorError,
+        warningBorderColor: Color = FileInputTokens.WarningBorderColor.value,
+        successBorderColor: Color = FileInputTokens.SuccessBorderColor.value,
+        errorIconColor: Color = FileInputTokens.ErrorIconColor.value,
+        warningIconColor: Color = FileInputTokens.WarningIconColor.value,
+        successIconColor: Color = FileInputTokens.SuccessIconColor.value,
+        errorMutedColor: Color = FileInputTokens.ErrorMutedColor.value,
+        warningMutedColor: Color = FileInputTokens.WarningMutedColor.value,
+        successMutedColor: Color = FileInputTokens.SuccessMutedColor.value,
+        onErrorMutedColor: Color = FileInputTokens.OnErrorMutedColor.value,
+        onWarningMutedColor: Color = FileInputTokens.OnWarningMutedColor.value,
+        onSuccessMutedColor: Color = FileInputTokens.OnSuccessMutedColor.value,
     ): FileInputColors = FileInputColors(
         containerColor = containerColor,
         containerBorderColor = containerBorderColor,
@@ -65,8 +90,47 @@ public object FileInputDefaults {
         successColor = successColor,
         fileTextColor = fileTextColor,
         removeIconColor = removeIconColor,
+        errorBorderColor = errorBorderColor,
+        warningBorderColor = warningBorderColor,
+        successBorderColor = successBorderColor,
+        errorIconColor = errorIconColor,
+        warningIconColor = warningIconColor,
+        successIconColor = successIconColor,
+        errorMutedColor = errorMutedColor,
+        warningMutedColor = warningMutedColor,
+        successMutedColor = successMutedColor,
+        onErrorMutedColor = onErrorMutedColor,
+        onWarningMutedColor = onWarningMutedColor,
+        onSuccessMutedColor = onSuccessMutedColor,
     )
 }
+
+@Composable
+private fun FileInputColors.toFieldColors(): FieldColors {
+    val base = FieldDefaults.colors(
+        disabledLabelColor = disabledLabelColor,
+        errorColor = errorColor,
+        warningColor = warningColor,
+        successColor = successColor,
+    )
+    return base.copy(
+        containerBorderColorError = containerBorderColorError,
+        errorBorderColor = errorBorderColor.orElse(containerBorderColorError),
+        warningBorderColor = warningBorderColor.orElse(base.warningBorderColor),
+        successBorderColor = successBorderColor.orElse(base.successBorderColor),
+        errorIconColor = errorIconColor.orElse(base.errorIconColor),
+        warningIconColor = warningIconColor.orElse(base.warningIconColor),
+        successIconColor = successIconColor.orElse(base.successIconColor),
+        errorMutedColor = errorMutedColor.orElse(base.errorMutedColor),
+        warningMutedColor = warningMutedColor.orElse(base.warningMutedColor),
+        successMutedColor = successMutedColor.orElse(base.successMutedColor),
+        onErrorMutedColor = onErrorMutedColor.orElse(base.onErrorMutedColor),
+        onWarningMutedColor = onWarningMutedColor.orElse(base.onWarningMutedColor),
+        onSuccessMutedColor = onSuccessMutedColor.orElse(base.onSuccessMutedColor),
+    )
+}
+
+private fun Color.orElse(fallback: Color): Color = if (isSpecified) this else fallback
 
 /**
  * File upload field: a muted dropzone with an upload glyph and "Click to upload" prompt that
@@ -90,11 +154,14 @@ public fun FileInput(
     isLabelHidden: Boolean = false,
     onRemoveFile: ((String) -> Unit)? = null,
     colors: FileInputColors = FileInputDefaults.colors(),
+    statusVariant: FieldStatusVariant = FieldStatusVariant.Detached,
 ) {
-    val borderColor = when {
-        status?.type == FieldStatusType.Error -> colors.containerBorderColorError
-        else -> colors.containerBorderColor
-    }
+    val statusColors = colors.toFieldColors()
+    val borderColor = statusColors.controlBorderColor(
+        enabled = enabled,
+        status = status,
+        focused = false,
+    )
     val shape = FileInputTokens.ContainerShape.value
     Column(
         modifier = modifier.alpha(if (enabled) 1f else FileInputTokens.DisabledAlpha),
@@ -120,102 +187,86 @@ public fun FileInput(
                 color = colors.descriptionColor,
             )
         }
-        Surface(
-            onClick = onBrowse,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = enabled,
-            shape = shape,
-            color = colors.containerColor,
-            contentColor = colors.textColor,
-            border = BorderStroke(FileInputTokens.BorderWidth, borderColor),
+        FieldControlWithStatus(
+            status = status,
+            variant = statusVariant,
+            colors = statusColors,
+            isDisabled = !enabled,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(FileInputTokens.Padding),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(FileInputTokens.Gap),
-            ) {
-                Icon(
-                    imageVector = C5Icons.Upload,
-                    contentDescription = null,
-                    size = FileInputTokens.IconSize,
-                    tint = colors.hintColor,
-                )
-                Text(
-                    text = "Click to upload",
-                    style = FileInputTokens.BodyStyle.value,
-                    color = if (enabled) colors.textColor else colors.disabledLabelColor,
-                )
-                Text(
-                    text = if (multiple) "or drag and drop files" else "or drag and drop a file",
-                    style = FileInputTokens.SupportingStyle.value,
-                    color = colors.hintColor,
-                )
-                if (accept != null) {
-                    Text(
-                        text = "Accepted: $accept",
-                        style = FileInputTokens.HintStyle.value,
-                        color = colors.hintColor,
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(FileInputTokens.FieldGap)) {
+                Surface(
+                    onClick = onBrowse,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = enabled,
+                    shape = shape,
+                    color = colors.containerColor,
+                    contentColor = colors.textColor,
+                    border = BorderStroke(FileInputTokens.BorderWidth, borderColor),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(FileInputTokens.Padding),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(FileInputTokens.Gap),
+                    ) {
+                        Icon(
+                            imageVector = C5Icons.Upload,
+                            contentDescription = null,
+                            size = FileInputTokens.IconSize,
+                            tint = colors.hintColor,
+                        )
+                        Text(
+                            text = "Click to upload",
+                            style = FileInputTokens.BodyStyle.value,
+                            color = if (enabled) colors.textColor else colors.disabledLabelColor,
+                        )
+                        Text(
+                            text = if (multiple) "or drag and drop files" else "or drag and drop a file",
+                            style = FileInputTokens.SupportingStyle.value,
+                            color = colors.hintColor,
+                        )
+                        if (accept != null) {
+                            Text(
+                                text = "Accepted: $accept",
+                                style = FileInputTokens.HintStyle.value,
+                                color = colors.hintColor,
+                            )
+                        }
+                        if (statusVariant == FieldStatusVariant.Tooltip) {
+                            FieldStatusIcon(status, statusVariant, statusColors, enabled)
+                        }
+                    }
                 }
-            }
-        }
-        files.forEach { file ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = FileInputTokens.FileRowPaddingVertical),
-                horizontalArrangement = Arrangement.spacedBy(FileInputTokens.Gap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = file,
-                    modifier = Modifier.weight(1f),
-                    style = FileInputTokens.BodyStyle.value,
-                    color = colors.fileTextColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (onRemoveFile != null) {
-                    IconButton(
-                        label = "Remove $file",
-                        icon = C5Icons.Close,
-                        onClick = { onRemoveFile(file) },
-                        variant = ButtonVariant.Ghost,
-                        size = ButtonSize.Sm,
-                        enabled = enabled,
-                        iconSize = FileInputTokens.RemoveIconSize,
-                    )
+                files.forEach { file ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = FileInputTokens.FileRowPaddingVertical),
+                        horizontalArrangement = Arrangement.spacedBy(FileInputTokens.Gap),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = file,
+                            modifier = Modifier.weight(1f),
+                            style = FileInputTokens.BodyStyle.value,
+                            color = colors.fileTextColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (onRemoveFile != null) {
+                            IconButton(
+                                label = "Remove $file",
+                                icon = C5Icons.Close,
+                                onClick = { onRemoveFile(file) },
+                                variant = ButtonVariant.Ghost,
+                                size = ButtonSize.Sm,
+                                enabled = enabled,
+                                iconSize = FileInputTokens.RemoveIconSize,
+                            )
+                        }
+                    }
                 }
-            }
-        }
-        if (status != null) {
-            val statusColor = when (status.type) {
-                FieldStatusType.Error -> colors.errorColor
-                FieldStatusType.Warning -> colors.warningColor
-                FieldStatusType.Success -> colors.successColor
-            }
-            val statusIcon = when (status.type) {
-                FieldStatusType.Error -> C5Icons.Error
-                FieldStatusType.Warning -> C5Icons.Warning
-                FieldStatusType.Success -> C5Icons.Success
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(FileInputTokens.StatusGap),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = statusIcon,
-                    contentDescription = null,
-                    size = FileInputTokens.StatusIconSize,
-                    tint = if (enabled) statusColor else colors.disabledLabelColor,
-                )
-                Text(
-                    text = status.message,
-                    style = FileInputTokens.SupportingStyle.value,
-                    color = if (enabled) statusColor else colors.disabledLabelColor,
-                )
             }
         }
     }
