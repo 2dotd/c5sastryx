@@ -31,6 +31,8 @@ import io.c5s.astryx.CommandPaletteEmpty
 import io.c5s.astryx.CommandPaletteGroup
 import io.c5s.astryx.CommandPaletteItem
 import io.c5s.astryx.ContextMenu
+import io.c5s.astryx.DateRange
+import io.c5s.astryx.DateRangeInput
 import io.c5s.astryx.Dialog
 import io.c5s.astryx.DialogHeader
 import io.c5s.astryx.Drawer
@@ -51,6 +53,7 @@ import io.c5s.astryx.OverlayScrimMode
 import io.c5s.astryx.OverlayShowOn
 import io.c5s.astryx.Popover
 import io.c5s.astryx.PopupPlacement
+import io.c5s.astryx.RangeCalendar
 import io.c5s.astryx.Surface
 import io.c5s.astryx.Text
 import io.c5s.astryx.Tooltip
@@ -390,6 +393,56 @@ public fun OverlayPage() {
                         Text(
                             text = "Selected: ${date.year}-${date.month.toString().padStart(2, '0')}-" +
                                 date.day.toString().padStart(2, '0'),
+                            style = C5Theme.typography.supporting,
+                            color = C5Theme.colorScheme.textSecondary,
+                        )
+                    }
+                    ComponentCard(annotation = "Range calendar") {
+                        var range by remember {
+                            mutableStateOf<DateRange?>(
+                                DateRange(CalendarDate(2026, 12, 10), CalendarDate(2026, 12, 16)),
+                            )
+                        }
+                        Surface(
+                            shape = C5Theme.shapes.container,
+                            color = C5Theme.colorScheme.backgroundCard,
+                            border = BorderStroke(C5Theme.sizes.borderWidth, C5Theme.colorScheme.border),
+                        ) {
+                            RangeCalendar(
+                                value = range,
+                                onChange = { range = it },
+                                numberOfMonths = 2,
+                            )
+                        }
+                        Text(
+                            text = range?.let { selected ->
+                                "Range: ${selected.start.year}-" +
+                                    "${selected.start.month.toString().padStart(2, '0')}-" +
+                                    "${selected.start.day.toString().padStart(2, '0')} → " +
+                                    "${selected.end.year}-" +
+                                    "${selected.end.month.toString().padStart(2, '0')}-" +
+                                    selected.end.day.toString().padStart(2, '0')
+                            } ?: "Range: none",
+                            style = C5Theme.typography.supporting,
+                            color = C5Theme.colorScheme.textSecondary,
+                        )
+                    }
+                    ComponentCard(annotation = "Date range input") {
+                        var range by remember { mutableStateOf<DateRange?>(null) }
+                        DateRangeInput(
+                            label = "Travel dates",
+                            value = range,
+                            onValueChange = { range = it },
+                        )
+                        Text(
+                            text = range?.let { selected ->
+                                "Selected: ${selected.start.year}-" +
+                                    "${selected.start.month.toString().padStart(2, '0')}-" +
+                                    "${selected.start.day.toString().padStart(2, '0')} → " +
+                                    "${selected.end.year}-" +
+                                    "${selected.end.month.toString().padStart(2, '0')}-" +
+                                    selected.end.day.toString().padStart(2, '0')
+                            } ?: "Selected: none",
                             style = C5Theme.typography.supporting,
                             color = C5Theme.colorScheme.textSecondary,
                         )

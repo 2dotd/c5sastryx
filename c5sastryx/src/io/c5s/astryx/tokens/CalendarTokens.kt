@@ -19,8 +19,11 @@ internal object CalendarTokens {
     val DaySelectedBackground = ColorSchemeKeyTokens.Accent
     val DaySelectedTextColor = ColorSchemeKeyTokens.OnAccent
     val DayTodayRingColor = ColorSchemeKeyTokens.BorderEmphasized
+    val DayTodayInRangeRingColor = ColorSchemeKeyTokens.TextPrimary
     val DayRangeBackground = ColorSchemeKeyTokens.AccentMuted
+    val DayRangePreviewBackground = ColorSchemeKeyTokens.OverlayHover
     const val DayDisabledAlpha = 0.3f
+    const val DayOutsideAlpha = 0.5f
 
     val DayNameStyle = TypographyKeyTokens.Supporting
     val DayNameColor = ColorSchemeKeyTokens.TextSecondary
@@ -30,4 +33,8 @@ internal object CalendarTokens {
     val WeekNumberColor = ColorSchemeKeyTokens.TextSecondary
     val WeekNumberWidth = SizeTokens.elementMd
     val NavButtonSize = SizeTokens.elementMd
+
+    /** Range band inset from the cell top/bottom and at the run's endpoints (`2px`). */
+    val RangeBandInset = SpacingTokens.spacing05
+    val RangeBandCornerRadius = DaySize / 2
 }
