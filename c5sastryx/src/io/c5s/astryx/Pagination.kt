@@ -366,7 +366,7 @@ public fun Pagination(
                 indication = indication,
                 onClick = { goTo(current + effectiveStep) },
             )
-            if (showFirstLast && pages != null) {
+            if (showFirstLast) {
                 PaginationArrowButton(
                     label = "Last page",
                     icon = C5Icons.ChevronRight,

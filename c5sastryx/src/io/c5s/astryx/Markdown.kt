@@ -393,7 +393,10 @@ private fun MarkdownInlineText(
                 if (onLinkClick != null) {
                     onLinkClick(href)
                 } else if (isSafeMarkdownUrl(href)) {
-                    runCatching { uriHandler.openUri(href) }
+                    try {
+                        uriHandler.openUri(href)
+                    } catch (_: Throwable) {
+                    }
                 }
             },
         )

@@ -164,18 +164,17 @@ public fun Collapsible(
 ) {
     val group = LocalCollapsibleGroup.current
     val presentation = LocalCollapsiblePresentation.current
-    val isGroupControlled = group != null && value != null
     var internalIsOpen by remember { mutableStateOf(defaultIsOpen) }
     val resolvedIsOpen = when {
-        isGroupControlled -> group!!.isOpen(value!!)
+        group != null && value != null -> group.isOpen(value)
         isOpen != null -> isOpen
         else -> internalIsOpen
     }
     val latestOnOpenChange by rememberUpdatedState(onOpenChange)
     val setIsOpen: (Boolean) -> Unit = { next ->
-        if (isGroupControlled) {
+        if (group != null && value != null) {
             if (next != resolvedIsOpen) {
-                group!!.toggle(value!!)
+                group.toggle(value)
             }
         } else {
             if (isOpen == null) {

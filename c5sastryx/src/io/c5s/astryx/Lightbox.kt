@@ -131,7 +131,7 @@ public fun Lightbox(
     val shape: Shape = ShapeKeyTokens.Full.value
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    val transformableState = rememberTransformableState { zoomChange, offsetChange, _ ->
+    val transformableState = rememberTransformableState { _, zoomChange, offsetChange, _ ->
         val newScale = (scale * zoomChange).coerceIn(1f, LightboxTokens.MaxZoom)
         scale = newScale
         offset = if (newScale > 1f) offset + offsetChange else Offset.Zero

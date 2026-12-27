@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,18 +35,19 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.c5s.astryx.icons.C5Icons
+import io.c5s.astryx.internal.plainTextClipEntry
 import io.c5s.astryx.tokens.CodeBlockTokens
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 /** Text scale for [CodeBlock] (`Md` uses the Code size, `Sm` the Supporting size). */
@@ -275,7 +277,8 @@ private fun CopyButton(
     onCopy: (() -> Unit)?,
     onCopyError: ((Throwable) -> Unit)?,
 ) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     var state by remember(code) { mutableStateOf(CopyState.Idle) }
     LaunchedEffect(state) {
         if (state != CopyState.Idle) {
@@ -297,13 +300,17 @@ private fun CopyButton(
         label = label,
         icon = icon,
         onClick = {
-            val result = runCatching { clipboard.setText(AnnotatedString(code)) }
-            if (result.isSuccess) {
-                state = CopyState.Copied
-                onCopy?.invoke()
-            } else {
-                state = CopyState.Failed
-                onCopyError?.invoke(result.exceptionOrNull() ?: IllegalStateException("clipboard copy failed"))
+            scope.launch {
+                val result = runCatching { clipboard.setClipEntry(plainTextClipEntry(code)) }
+                if (result.isSuccess) {
+                    state = CopyState.Copied
+                    onCopy?.invoke()
+                } else {
+                    state = CopyState.Failed
+                    onCopyError?.invoke(
+                        result.exceptionOrNull() ?: IllegalStateException("clipboard copy failed"),
+                    )
+                }
             }
         },
         variant = ButtonVariant.Ghost,
