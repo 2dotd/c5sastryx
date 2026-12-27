@@ -23,6 +23,7 @@ import io.c5s.astryx.ChoiceSize
 import io.c5s.astryx.ComplexSelector
 import io.c5s.astryx.DateInput
 import io.c5s.astryx.DateInputFormat
+import io.c5s.astryx.DateTimeInput
 import io.c5s.astryx.Field
 import io.c5s.astryx.FieldStatus
 import io.c5s.astryx.FieldStatusType
@@ -795,6 +796,59 @@ public fun InputsPage() {
                             onValueChange = {},
                             hasSeconds = true,
                             status = FieldStatus("Check timezone", FieldStatusType.Warning),
+                        )
+                    }
+                }
+            }
+            CatalogSection(title = "DateTimeInput") {
+                CatalogCardRow {
+                    ComponentCard(annotation = "DateTimeInput · sizes, clear, min/max") {
+                        var dateTime by remember { mutableStateOf("2026-12-15T14:30") }
+                        DateTimeInput(
+                            label = "Start date & time",
+                            value = dateTime,
+                            onValueChange = { dateTime = it },
+                            hasClear = true,
+                            min = "2026-12-01T09:00",
+                            max = "2027-01-31T17:00",
+                        )
+                        DateTimeInput(
+                            label = "Start date & time small",
+                            value = dateTime,
+                            onValueChange = { dateTime = it },
+                            size = ButtonSize.Sm,
+                            description = "Typing accepts DD/MM/YYYY and HH:MM",
+                        )
+                        DateTimeInput(
+                            label = "End date & time large",
+                            value = "2026-12-20T16:45",
+                            onValueChange = {},
+                            size = ButtonSize.Lg,
+                            status = FieldStatus("End must follow start", FieldStatusType.Warning),
+                        )
+                    }
+                    ComponentCard(annotation = "DateTimeInput · 12h, seconds, loading") {
+                        var twelveHour by remember { mutableStateOf("2026-12-20T14:30") }
+                        DateTimeInput(
+                            label = "12-hour date & time",
+                            value = twelveHour,
+                            onValueChange = { twelveHour = it },
+                            hourFormat = TimeInputHourFormat.Hour12,
+                            size = ButtonSize.Sm,
+                            increment = 15,
+                        )
+                        DateTimeInput(
+                            label = "With seconds",
+                            value = "2026-12-20T14:30:05",
+                            onValueChange = {},
+                            hasSeconds = true,
+                            hourFormat = TimeInputHourFormat.Hour12,
+                        )
+                        DateTimeInput(
+                            label = "Loading date & time",
+                            value = twelveHour,
+                            onValueChange = {},
+                            isLoading = true,
                         )
                     }
                 }
